@@ -10,6 +10,12 @@ Open Write in the top bar. A post has an optional subject, an optional URL it is
 
 The editor saves about two seconds after you stop typing and shows when it last did. On a published post these edits go live without pressing Save. A post you have not published stays a draft once it is saved as one; your drafts are listed on the Controls page, where you can delete them. A draft without a subject is listed by the start of its text. If a connection prompted you, the editor shows their question, and your post is linked to it when it is first saved.
 
+## Footnotes
+
+Write a footnote as `[^name]` where it belongs and its text as `[^name]: The note.` on a line of its own, anywhere in the post. The name is only for you: a word, a number or both, as long as each note has its own. Readers see the notes numbered 1, 2, 3 in the order they first appear in the text, so moving paragraphs around never needs renumbering. A note is one paragraph and can hold bold, italic, links, code and mentions. The footnote button in the toolbar names the note after the word before the cursor, adds its line at the end of the post and puts the cursor there, so you can type the note right away.
+
+Readers find the notes listed under the post, and clicking a number opens its note next to it, or at the bottom of the screen on a phone. A note follows the text it belongs to: the feed leaves out the notes of the part under a cut, and a note referenced only inside a spoiler appears once the spoiler is opened. Mail and RSS leave out the notes of both. Comments have no footnotes.
+
 ## A new post
 
 A new post is not a draft until you save it as one. Until then its text is kept as you write, on any device, and comes back when you open Write again. The status next to its title reads "Not saved as a draft yet · kept <time>". A notice above the editor says so, and you dismiss it with **Got it**; it is shown once to each account. The Controls page lists such text among your drafts, marked "not saved as a draft yet", so you can find it again. Each prompt you answer has its own text, so answering a prompt never overwrites a post you started on its own.

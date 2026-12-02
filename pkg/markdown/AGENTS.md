@@ -41,6 +41,12 @@ Located in `pkg/markdown/mdext/`:
 - **headershift** - Shifts header levels (h1→h2, etc.)
 - **videoembed** - Embeds videos from URLs
 - **handle** - Renders @username mentions
+- **footnote** - goldmark's footnotes (`[^label]`, `[^label]: note`), in the views that have block tags. A
+  transformer after goldmark's renumbers the notes by their first visible reference, leaves out notes whose
+  references are all in text the view drops (a cut in the feed; a cut or a spoiler in mail and RSS) and marks
+  `hidden` the notes referenced only from a spoiler the reader opens (`spoiler_controller.js` shows them).
+  Ids are prefixed with a hash of the source, so several posts on one page don't share them. The popover is
+  `footnote_controller.js` on `<body>`; the editor's footnote button is in `mdeditor_controller.js`
 - **strikethrough** - `~~text~~` becomes `<del>text</del>` in every view. Only double tildes: goldmark's own
   `extension.Strikethrough` also strikes single tildes, which hits prose like "~5 to ~10 minutes"
 
