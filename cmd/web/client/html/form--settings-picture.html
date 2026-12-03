@@ -6,7 +6,7 @@
       action="{{ link "form_save_picture" }}"
       hx-post="{{ link "form_save_picture" }}"
       hx-swap="outerHTML"
-      hx-disabled-elt="find button[type=submit]"
+      hx-disabled-elt="this"
       data-controller="avatar-crop"
       data-avatar-crop-upload-value="{{ link "action" "upload_media" }}"
       data-avatar-crop-image-value="{{ abslink "uploaded_media" "FNAME/full" }}"
