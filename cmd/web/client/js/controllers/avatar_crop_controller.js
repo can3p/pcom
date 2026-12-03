@@ -7,7 +7,7 @@ export default class extends Controller {
   static values = { upload: String, image: String, source: String }
 
   static targets = [
-    "current", "file", "cropper", "stage", "image", "zoom",
+    "current", "file", "cropper", "stage", "zoom",
     "source", "left", "top", "size", "help",
   ]
 

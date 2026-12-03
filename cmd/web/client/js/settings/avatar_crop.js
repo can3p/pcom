@@ -43,7 +43,7 @@ export class AvatarCrop {
 
   open(fname) {
     const ctl = this.ctl
-    const img = ctl.imageTarget
+    const img = this.image()
 
     img.onload = () => {
       this.w = img.naturalWidth
@@ -113,6 +113,21 @@ export class AvatarCrop {
     this.draw()
   }
 
+  // the picture on the stage, made when the first one is opened: an img
+  // without a source would be an image that never loads
+  image() {
+    let img = this.ctl.stageTarget.querySelector("img")
+
+    if (!img) {
+      img = document.createElement("img")
+      img.alt = ""
+      img.draggable = false
+      this.ctl.stageTarget.prepend(img)
+    }
+
+    return img
+  }
+
   stage() {
     return this.ctl.stageTarget.clientWidth
   }
@@ -132,7 +147,7 @@ export class AvatarCrop {
     this.x = Math.min(0, Math.max(s - d.w, this.x))
     this.y = Math.min(0, Math.max(s - d.h, this.y))
 
-    const img = ctl.imageTarget
+    const img = this.image()
     img.style.width = `${d.w}px`
     img.style.height = `${d.h}px`
     img.style.transform = `translate(${this.x}px, ${this.y}px)`
