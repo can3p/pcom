@@ -57,6 +57,7 @@ The `us-*` classes are the stable contract for your CSS; every other class may c
 | `us-feed-rss-item` | one item of an RSS feed in your feed |
 | `us-post-date` | the date of a post or item |
 | `us-load-more` | the "load more" control at the end of a list |
+| `us-avatar` | a profile picture, or the initial shown in its place, next to a name |
 | `us-single-post` | the whole page of a single post |
 | `us-post-header` | the title of a single post |
 | `us-post-body` | the text of a single post |

@@ -342,15 +342,6 @@
   gap: var(--space-4);
 }
 
-.picture-current {
-  width: 72px;
-  height: 72px;
-}
-
-.picture-none {
-  border: 1px dashed var(--faint);
-}
-
 .picture-crop {
   display: flex;
   flex-wrap: wrap;

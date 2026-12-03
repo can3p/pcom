@@ -70,7 +70,7 @@
 {{ else }}
 <div id="form-container" class="ed{{ if .Proofread }} ed-pr{{ end }} ed-sd">
   {{ with .Prompt }}
-  <p class="ed-prompt" role="alert">{{ .Author.Username }} has asked: {{ .Prompt.Message }}</p>
+  <p class="ed-prompt" role="alert">{{ avatar .Author "inline" }} {{ .Author.Username }} has asked: {{ .Prompt.Message }}</p>
   {{ end }}
   {{ if and .ScratchNotice (not .PostID) }}
   <p id="scratch-notice" class="ed-prompt" role="note">

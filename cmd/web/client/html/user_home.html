@@ -4,7 +4,7 @@
 <div class="user-styles-applied us-user-home user-home">
 <main class="posts-page">
   <div class="posts-head">
-    <h1 class="us-user-header user-header page-title"><a href="{{ link "user" .Author.Username }}">{{ .Author.Username }}</a> &#8594; Latest Posts</h1>
+    <h1 class="us-user-header user-header page-title user-header--who">{{ avatar .Author "journal" }}<a href="{{ link "user" .Author.Username }}">{{ .Author.Username }}</a> &#8594; Latest Posts</h1>
     {{ with .Subscribe }}
     <button type="button" class="btn btn-secondary"
             data-controller="toggle"

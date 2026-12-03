@@ -3,7 +3,7 @@
 <main class="posts-page">
   <article class="post-view">
     <h1 class="post-title">{{ .PostSubject }}</h1>
-    <p class="meta"><a href="{{ link "user" .Author.Username }}">{{ .Author.Username }}</a></p>
+    <p class="meta"><a class="byline-who" href="{{ link "user" .Author.Username }}">{{ avatar .Author "inline" }}{{ .Author.Username }}</a></p>
 
     <div class="prose prose-post">
       {{ markdown_single_post .Post.Body }}

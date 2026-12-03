@@ -55,6 +55,11 @@ func funcmap(staticAsset StaticAssetFunc, site links.Site, devRoutes bool) templ
 		// when they have none
 		"avatar_url": site.Avatar,
 
+		// avatar is a user's picture at a named size, or their initial
+		"avatar": func(u *model.User, size string) template.HTML {
+			return avatarHTML(site, u, size)
+		},
+
 		"dev_routes": func() bool { return devRoutes },
 
 		"renderHumanTime": func(t time.Time, user *model.User) template.HTML {

@@ -3,7 +3,7 @@
 {{ range .OpenPrompts }}
   <article class="item">
     <span class="kind">Prompt</span>
-    <p class="meta"><a href="{{ link "user" .Author.Username }}">{{ .Author.Username }}</a> prompted you to write a post<span class="dot">&middot;</span>{{ renderHumanTime .Prompt.CreatedAt $.User.DBUser }}</p>
+    <p class="meta"><a class="byline-who" href="{{ link "user" .Author.Username }}">{{ avatar .Author "inline" }}{{ .Author.Username }}</a> prompted you to write a post<span class="dot">&middot;</span>{{ renderHumanTime .Prompt.CreatedAt $.User.DBUser }}</p>
     <div class="prose prose-sm"><p>{{ .Prompt.Message }}</p></div>
     <div class="acts">
       {{ if .Post }}

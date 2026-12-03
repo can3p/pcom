@@ -8,6 +8,9 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/require"
+
+	"github.com/can3p/pcom/pkg/links"
+	"github.com/can3p/pcom/pkg/model"
 )
 
 // userStyleHooks are the classes user stylesheets target. They are a public
@@ -18,6 +21,7 @@ var userStyleHooks = []string{
 	"us-post-date", "us-load-more",
 	"us-single-post", "us-post-header", "us-post-body", "us-public-link",
 	"us-comment-stats", "us-comments-section", "us-single-comment", "us-comment-form",
+	"us-avatar",
 }
 
 func TestTemplatesKeepUserStyleHooks(t *testing.T) {
@@ -33,6 +37,12 @@ func TestTemplatesKeepUserStyleHooks(t *testing.T) {
 		all.Write(b)
 		all.WriteByte('\n')
 	}
+
+	// us-avatar is written by the avatar helper, not by a template, so the
+	// helper's output with and without a picture counts as scanned text.
+	all.WriteString(string(avatarHTML(links.Site{}, &model.User{Username: "a"}, "list")))
+	all.WriteByte('\n')
+	all.WriteString(string(avatarHTML(links.Site{}, &model.User{Username: "a", AvatarUploadID: new("x")}, "list")))
 
 	src := all.String()
 
