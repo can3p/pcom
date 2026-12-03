@@ -21,6 +21,7 @@ import (
 	"github.com/can3p/pcom/pkg/feedops/reader"
 	"github.com/can3p/pcom/pkg/jobs"
 	"github.com/can3p/pcom/pkg/logging"
+	"github.com/can3p/pcom/pkg/links"
 	"github.com/can3p/pcom/pkg/media/server"
 	"github.com/can3p/pcom/pkg/media/server/storage/s3"
 	"github.com/can3p/pcom/pkg/pgsession"
@@ -268,6 +269,7 @@ func appConfig(cfg config.Serve, staticAsset app.StaticAssetFunc) app.Config {
 		RSSLimit:              cfg.Limits.RSSLimit,
 		MaxBodySize:           cfg.Limits.MaxBodySize,
 		MaxUploadSize:         cfg.Limits.MaxUploadSize,
+		AvatarSize:            cfg.Limits.AvatarSize,
 		MaxImportSize:         cfg.Limits.MaxImportSize,
 		FeedFetch:             feedLimits(cfg.Feeds),
 		FeedPollInterval:      cfg.Feeds.PollInterval,
@@ -417,6 +419,11 @@ func newMediaServer(mediaStorage server.MediaStorage, web config.Web) (server.Me
 	mediaServer, mediaServerCleanup, err := server.New(mediaStorage,
 		server.WithClass("thumb", server.ClassParams{Width: 720, Height: 540}),
 		server.WithClass("full", server.ClassParams{Width: 1200, Height: 900}),
+		// a profile picture is shown at 64 px at most; twice that is sharp on
+		// every screen, and one size for the whole site is one cached object
+		server.WithClass(links.MediaClassAvatar, server.ClassParams{Width: 128, Height: 128}),
+		// mail shows it at 40 px
+		server.WithClass(links.MediaClassAvatarMail, server.ClassParams{Width: 80, Height: 80, JPEG: true}),
 		server.WithPermaCache(web.MediaPermaCache.On()),
 		server.WithClassResolver(func(c context.Context, req *http.Request) string {
 			// we know that the context is gin

@@ -6,6 +6,7 @@ import (
 	"github.com/can3p/pcom/pkg/model"
 	"github.com/can3p/pcom/pkg/service/accounts"
 	"github.com/can3p/pcom/pkg/service/feeds"
+	"github.com/can3p/pcom/pkg/service/media"
 	"github.com/gin-gonic/gin"
 )
 
@@ -18,13 +19,14 @@ type SettingsPage struct {
 	GeneralSettings  *forms.SettingsGeneralForm
 	UserStyles       *forms.SettingsUserStyles
 	Profile          *forms.SettingsProfile
+	Picture          *forms.SettingsPicture
 	Feeds            []*feeds.RssFeed
 	FeedsSection     map[string]any // partial--settings_feeds.html
 	InvitesSection   map[string]any // partial--settings_invites.html
 }
 
 // Settings builds the settings page; subscribers is the author's confirmed email subscriber count.
-func Settings(c *gin.Context, svc *accounts.Service, userData *auth.UserData, view *accounts.SettingsView, subscribers int) *SettingsPage {
+func Settings(c *gin.Context, svc *accounts.Service, mediaSvc *media.Service, userData *auth.UserData, view *accounts.SettingsView, subscribers int) *SettingsPage {
 	formUserStyles := forms.SettingsUserStylesNew(svc, userData.DBUser)
 	formUserStyles.Input.Styles = view.UserStyles
 
@@ -44,6 +46,7 @@ func Settings(c *gin.Context, svc *accounts.Service, userData *auth.UserData, vi
 		GeneralSettings:  forms.SettingsGeneralFormNew(svc, userData.DBUser, subscribers),
 		UserStyles:       formUserStyles,
 		Profile:          formProfile,
+		Picture:          forms.SettingsPictureNew(mediaSvc, userData.DBUser),
 		Feeds:            view.Feeds,
 		FeedsSection:     feedsSection,
 		InvitesSection:   invitesSection,

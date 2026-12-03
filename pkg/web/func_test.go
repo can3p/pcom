@@ -16,6 +16,7 @@ import (
 	"github.com/can3p/pcom/pkg/service/accounts"
 	"github.com/can3p/pcom/pkg/service/connections"
 	"github.com/can3p/pcom/pkg/service/feeds"
+	"github.com/can3p/pcom/pkg/service/media"
 	"github.com/can3p/pcom/pkg/service/posts"
 	"github.com/can3p/pcom/pkg/service/reading"
 	"github.com/can3p/pcom/pkg/service/registry"
@@ -112,7 +113,7 @@ func settingsPage(c *gin.Context, exec repo.Executor, user *model.User) (*Settin
 		return nil, err
 	}
 
-	return Settings(c, svc, userDataFor(user), view, 0), nil
+	return Settings(c, svc, media.New(repo.Using(exec), nil), userDataFor(user), view, 0), nil
 }
 
 func TestInvite(t *testing.T) {

@@ -83,6 +83,20 @@ type User struct {
 	EmailCanonical    string            `bun:"email_canonical"`
 
 	EmailSubscriptionsEnabled bool `bun:"email_subscriptions_enabled,default:false"`
+
+	// AvatarUploadID is the media upload of the profile picture, nil without
+	// one. Its file is AvatarFname.
+	AvatarUploadID *string `bun:"avatar_upload_id"`
+}
+
+// AvatarFname is the file name of the user's profile picture, empty without
+// one. The crop step always stores it as JPEG.
+func (m *User) AvatarFname() string {
+	if m == nil || m.AvatarUploadID == nil {
+		return ""
+	}
+
+	return *m.AvatarUploadID + ".jpg"
 }
 
 // BeforeAppendModel stamps the row's timestamps on insert and update.
@@ -198,11 +212,12 @@ func (m *UserStyle) BeforeAppendModel(_ context.Context, query bun.Query) error 
 // UserColumns names the users columns a caller may list in a partial save
 // (repo.SaveUser).
 var UserColumns = struct {
-	Timezone, ProfileVisibility, EmailSubscriptionsEnabled, UpdatedAt string
+	Timezone, ProfileVisibility, EmailSubscriptionsEnabled, AvatarUploadID, UpdatedAt string
 }{
 	Timezone:                  "timezone",
 	ProfileVisibility:         "profile_visibility",
 	EmailSubscriptionsEnabled: "email_subscriptions_enabled",
+	AvatarUploadID:            "avatar_upload_id",
 	UpdatedAt:                 "updated_at",
 }
 

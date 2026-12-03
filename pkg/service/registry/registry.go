@@ -49,6 +49,9 @@ type Deps struct {
 	// MaxUploadSize is the most bytes an uploaded or imported image may
 	// have; media's default when zero.
 	MaxUploadSize int64
+	// AvatarSize is the side in pixels a profile picture is stored at; zero
+	// keeps media.DefaultAvatarSize.
+	AvatarSize int
 	// FeedFetch bounds fetching RSS feeds; zero fields keep the reader's
 	// defaults.
 	FeedFetch reader.Limits
@@ -111,7 +114,7 @@ func New(db *sql.DB, deps Deps) *Services {
 		Feeds:         feedSvc,
 		Shares:        shares.New(store),
 		Reading:       reading.New(store, reading.WithLimits(deps.PageSize, deps.RSSLimit)),
-		Media:         media.New(store, deps.MediaStorage, media.WithMaxUploadSize(deps.MaxUploadSize)),
+		Media:         media.New(store, deps.MediaStorage, media.WithMaxUploadSize(deps.MaxUploadSize), media.WithAvatarSize(deps.AvatarSize)),
 		Posts:         postsSvc,
 		Accounts:      accounts.New(store, feedSvc, accounts.WithJobs(deps.Jobs), accounts.WithIdentity(ident), accounts.WithProfileAboutMaxLength(deps.ProfileAboutMaxLength), accounts.WithUserStylesMaxLength(deps.UserStylesMaxLength), accounts.WithCodeKey(deps.CodeKey), accounts.WithLoginLimits(deps.Login)),
 		Proofread:     proofreadsvc.New(store, postsSvc, deps.ProofreadModel, proofreadsvc.WithLimits(proofreadLimits(deps)), proofreadsvc.WithModels(deps.ProofreadModels)),

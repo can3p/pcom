@@ -460,3 +460,13 @@
   display: flex;
   gap: var(--space-2);
 }
+
+// A profile picture: a circle that keeps its size in a line of text.
+.avatar {
+  flex: none;
+  display: inline-block;
+  border-radius: 50%;
+  object-fit: cover;
+  vertical-align: middle;
+  background: var(--sunken);
+}

@@ -34,7 +34,8 @@
 
       <section class="settings-sec" id="profile" aria-labelledby="profile-title">
         <h2 id="profile-title">Profile</h2>
-        <p class="settings-lead">Shown under an About heading at the top of your journal, to everyone who can open it.</p>
+        {{ template "form--settings-picture.html" .Picture.TemplateData }}
+        <p class="settings-lead">The About text shows under an About heading at the top of your journal, to everyone who can open it.</p>
         {{ template "form--settings-profile.html" .Profile.TemplateData }}
       </section>
 

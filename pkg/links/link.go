@@ -2,6 +2,7 @@ package links
 
 import (
 	"github.com/can3p/gogo/links"
+	"github.com/can3p/pcom/pkg/model"
 )
 
 func DefaultAuthorizedHome() string {
@@ -86,6 +87,8 @@ func Link(name string, args ...string) string {
 		out = "/controls/form/save_user_styles"
 	case "form_save_profile":
 		out = "/controls/form/save_profile"
+	case "form_save_picture":
+		out = "/controls/form/save_picture"
 	case "form_add_user_feed":
 		out = "/controls/form/add_user_feed"
 	case "form_send_invite":
@@ -177,6 +180,35 @@ func Link(name string, args ...string) string {
 type Site struct {
 	Root     string
 	MediaCDN string
+}
+
+// The media server classes of a profile picture: MediaClassAvatar for every
+// size on the site, MediaClassAvatarMail, a JPEG, for mail (Outlook on Windows
+// shows no WebP).
+const (
+	MediaClassAvatar     = "avatar"
+	MediaClassAvatarMail = "avatar-mail"
+)
+
+// Avatar is the address of the user's profile picture as the site shows it,
+// empty when they have none.
+func (s Site) Avatar(u *model.User) string {
+	return s.avatar(u, MediaClassAvatar)
+}
+
+// AvatarMail is the address of the user's profile picture for mail, empty
+// when they have none.
+func (s Site) AvatarMail(u *model.User) string {
+	return s.avatar(u, MediaClassAvatarMail)
+}
+
+func (s Site) avatar(u *model.User, class string) string {
+	fname := u.AvatarFname()
+	if fname == "" {
+		return ""
+	}
+
+	return s.Abs("uploaded_media", fname+"/"+class)
 }
 
 // Abs is Link with the site root in front. Uploaded media is served from

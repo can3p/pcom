@@ -5,11 +5,17 @@ import (
 	"net/http"
 
 	"github.com/can3p/pcom/pkg/auth"
+	"github.com/can3p/pcom/pkg/model"
 	"github.com/gin-gonic/gin"
 )
 
-// mountMediaActions registers the media upload action.
+// mountMediaActions registers the media upload action and the removal of
+// the profile picture.
 func mountMediaActions(d *Deps, r *gin.RouterGroup) {
+	r.POST("/remove_picture", jsonAction(d, func(c *gin.Context, u *model.User, _ struct{}) error {
+		return d.Services.Media.RemovePicture(c, u)
+	}))
+
 	r.POST("/upload_media", func(c *gin.Context) {
 		userData := auth.GetUserData(c)
 

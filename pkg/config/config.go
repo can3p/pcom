@@ -91,6 +91,7 @@ type Limits struct {
 
 	MaxBodySize   int64 `long:"max-body-size" env:"MAX_BODY_SIZE" description:"Most bytes of a request body; the upload routes add their own cap to it" default:"1048576"`
 	MaxUploadSize int64 `long:"max-upload-size" env:"MAX_UPLOAD_SIZE" description:"Most bytes of an uploaded or imported image" default:"20971520"`
+	AvatarSize    int   `long:"avatar-size" env:"AVATAR_SIZE" description:"Side in pixels a profile picture is stored at" default:"512"`
 	MaxImportSize int64 `long:"max-import-size" env:"MAX_IMPORT_SIZE" description:"Most bytes of a blog archive to import" default:"104857600"`
 }
 
