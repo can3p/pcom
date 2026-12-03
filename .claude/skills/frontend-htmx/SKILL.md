@@ -176,6 +176,11 @@ Source is `cmd/web/client/scss/`; `index.scss` imports the partials. There is no
   form targets only its `.status`, errors included, and the field being typed in is never swapped. The post
   editor autosaves too, but only its successful draft save is retargeted to the status; a refused save
   swaps the whole form.
+- **Autofill off on written text**: a form whose fields hold text the user writes or the server's saved
+  text (a post, a note, a comment, a note capture, custom CSS) has `autocomplete="off"` on the `<form>`.
+  Firefox and Safari refill fields on a reload, and a refilled stale text is autosaved or sent again over
+  the server's. A field where the browser's memory helps (email, login code, a recipient picked from a
+  list) keeps its own `autocomplete` value.
 - **Area styles** live in their own partial: `_posts`, `_settings`, `_editor`, `_auth`, `_controls`,
   `_syntax`. Shared pieces go to `_components.scss`, element defaults to `_base.scss`.
 - **User style hooks**: the `us-*` classes in templates are the contract for users' own CSS (listed in

@@ -13,6 +13,7 @@
               id="settingsStyles"
               rows="8"
               spellcheck="false"
+              autocomplete="off"
               aria-describedby="settingsStylesHelp{{ if (.Errors.HasError "styles") }} settingsStylesError{{ end }}"
               {{ if (.Errors.HasError "styles") }}aria-invalid="true"{{ end }}
               >{{ if .Input }}{{ .Input.Styles }}{{ end }}</textarea>
