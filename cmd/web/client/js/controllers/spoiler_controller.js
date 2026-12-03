@@ -17,5 +17,17 @@ export default class extends Controller {
     this.content.classList.add("show")
     this.target.setAttribute("aria-expanded", "true")
     this.target.hidden = true
+
+    // the renderer hides the notes referenced only from a spoiler until it opens
+    for (const ref of this.content.querySelectorAll("a.footnote-ref")) {
+      const note = document.getElementById(decodeURIComponent(ref.hash.slice(1)))
+      if (note) {
+        note.hidden = false
+        const list = note.closest(".footnotes")
+        if (list) {
+          list.hidden = false
+        }
+      }
+    }
   }
 }

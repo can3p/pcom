@@ -667,6 +667,177 @@
       margin-bottom: 0;
     }
   }
+
+  // footnotes: the number in the text opens the note in a popover (footnote_controller.js), the notes
+  // are listed under the post
+  sup {
+    line-height: 0;
+  }
+
+  .footnote-ref {
+    position: relative;
+    top: 0.05em;
+    padding: 1px 2px;
+    border-radius: 4px;
+    font-size: 0.68em;
+    font-weight: 600;
+    text-decoration: none;
+
+    &:hover {
+      background: var(--sunken);
+    }
+
+    &[aria-expanded="true"] {
+      background: var(--accent);
+      color: var(--on-accent);
+    }
+  }
+
+  .footnotes {
+    margin-top: 28px;
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--muted);
+
+    hr {
+      width: 96px;
+      margin: 0 0 14px;
+    }
+
+    ol {
+      display: grid;
+      gap: var(--space-2);
+      margin: 0;
+      padding-left: 22px;
+    }
+
+    li::marker {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--faint);
+    }
+
+    li p {
+      margin: 0;
+    }
+
+    li:target {
+      border-radius: 6px;
+      background: var(--sunken);
+    }
+  }
+
+  .footnote-backref {
+    padding: 0 3px;
+    font-size: 13px;
+    text-decoration: none;
+  }
+}
+
+// The footnote popover (footnote_controller.js): a card under the number on a wide screen, a sheet at
+// the bottom on a narrow one.
+.fn-pop {
+  position: absolute;
+  inset: auto;
+  width: min(340px, calc(100vw - 2 * var(--space-4)));
+  margin: 0;
+  padding: var(--space-3) 14px 14px;
+  // the arrow sticks out above the card; a long note scrolls in .fn-pop__body
+  overflow: visible;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-box);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 14%);
+  font: 400 15px/1.55 var(--font-read);
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: -7px;
+    left: var(--fn-pop-arrow, 24px);
+    width: 12px;
+    height: 12px;
+    border-top: 1px solid var(--line);
+    border-left: 1px solid var(--line);
+    background: var(--surface);
+    transform: rotate(45deg);
+  }
+
+  p {
+    margin: 0;
+  }
+
+  a {
+    color: var(--accent);
+  }
+}
+
+.fn-pop--sheet {
+  position: fixed;
+  inset: auto 0 0;
+  width: auto;
+  padding-bottom: calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
+  border-width: 1px 0 0;
+  border-radius: 16px 16px 0 0;
+  box-shadow: 0 -6px 24px rgb(0 0 0 / 14%);
+
+  &::before {
+    display: none;
+  }
+
+  &::backdrop {
+    background: rgb(0 0 0 / 28%);
+  }
+}
+
+.fn-pop__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-1);
+}
+
+.fn-pop__num {
+  font: 600 12px/1 var(--font-mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.fn-pop__body {
+  max-height: 50vh;
+  overflow-y: auto;
+}
+
+.fn-pop__close {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background: var(--sunken);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fn-pop:popover-open {
+    animation: fn-pop-in 0.12s ease-out;
+  }
+}
+
+@keyframes fn-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
 }
 
 // Photo gallery ({gallery} block tag, see gallery_controller.js): a track

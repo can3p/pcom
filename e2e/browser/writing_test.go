@@ -1480,3 +1480,36 @@ func TestWriting_CutAndSpoilerAskForTitle(t *testing.T) {
 	require.NoError(t, browser.Expect.Locator(body).ToHaveValue("kept"))
 	require.NoError(t, browser.Expect.Locator(body).ToBeFocused())
 }
+
+// The footnote button names the note after the word before the cursor, adds its definition at the end of
+// the post and leaves the cursor there; a taken name gets a number.
+func TestWriting_FootnoteButton(t *testing.T) {
+	t.Parallel()
+
+	app := e2e.Start(t, e2e.WithRealAssets())
+	user := browser.NewUser(t, app)
+	page := browser.Page(t, app, browser.As(user))
+
+	_, err := page.Goto("/write")
+	require.NoError(t, err)
+
+	body := page.GetByPlaceholder("Your post goes there")
+
+	require.NoError(t, body.Fill("Ferments take longer in Winter,"))
+	require.NoError(t, writeButton(page, "Footnote").Click())
+	require.NoError(t, browser.Expect.Locator(body).ToHaveValue("Ferments take longer in Winter,[^winter]\n\n[^winter]: "))
+	require.NoError(t, browser.Expect.Locator(body).ToBeFocused())
+
+	require.NoError(t, page.Keyboard().Type("Below 20 °C."))
+	require.NoError(t, browser.Expect.Locator(body).ToHaveValue("Ferments take longer in Winter,[^winter]\n\n[^winter]: Below 20 °C."))
+	savedPad(t, app, user.ID, "Ferments take longer in Winter,[^winter]\n\n[^winter]: Below 20 °C.")
+
+	// the name is taken, and a definition goes right under the one before it
+	require.NoError(t, body.Fill("winter[^winter] and winter\n\n[^winter]: a"))
+	require.NoError(t, body.Press("ControlOrMeta+Home"))
+	for range len("winter[^winter] and winter") {
+		require.NoError(t, body.Press("ArrowRight"))
+	}
+	require.NoError(t, writeButton(page, "Footnote").Click())
+	require.NoError(t, browser.Expect.Locator(body).ToHaveValue("winter[^winter] and winter[^winter-2]\n\n[^winter]: a\n[^winter-2]: "))
+}

@@ -109,6 +109,8 @@ export default class extends Controller {
       } else if (cmd === "gallery") {
         textarea.focus()
         insertTag(cmd)
+      } else if (cmd === "footnote") {
+        this.insertFootnote()
       } else {
         textarea.focus()
         trigger(cmd)
@@ -313,6 +315,27 @@ export default class extends Controller {
     ta.focus()
   }
 
+  // Puts a footnote reference after the cursor (after the selection) and its definition at the end of
+  // the post, leaving the cursor there for the note. The label is the word before the cursor, so moving
+  // text around never leaves numbers out of order; the reader sees the notes numbered anyway.
+  insertFootnote() {
+    const ta = this.textarea
+    const at = ta.selectionEnd
+    const label = footnoteLabel(ta.value.slice(0, at), ta.value)
+
+    const text = ta.value.slice(0, at) + `[^${label}]` + ta.value.slice(at)
+    const trimmed = text.replace(/\s+$/, "")
+    const lastLine = trimmed.slice(trimmed.lastIndexOf("\n") + 1)
+    // definitions written one after another stay together
+    const gap = trimmed === "" ? "" : (/^\[\^[^\]]+\]:/.test(lastLine) ? "\n" : "\n\n")
+    const definition = `[^${label}]: `
+
+    ta.value = trimmed + gap + definition
+    ta.focus()
+    ta.setSelectionRange(ta.value.length, ta.value.length)
+    ta.scrollTop = ta.scrollHeight
+  }
+
   disconnect() {
     this.dispose()
   }
@@ -324,4 +347,19 @@ function blankLineGap(s, atStart) {
   if (s === "") { return "" }
   const nl = atStart ? s.match(/^\n*/)[0].length : s.match(/\n*$/)[0].length
   return "\n".repeat(Math.max(0, 2 - nl))
+}
+
+// The label of a new footnote: the word before the cursor, lowercased, or "note" when there is none on
+// that line, with -2, -3 added while the text already uses it.
+function footnoteLabel(before, text) {
+  const m = before.match(/([\p{L}\p{N}]+)[^\p{L}\p{N}\n]*$/u)
+  const word = m ? m[1].toLowerCase() : "note"
+  const used = new Set([...text.matchAll(/\[\^([^\]]+)\]/g)].map((x) => x[1]))
+
+  let label = word
+  for (let i = 2; used.has(label); i++) {
+    label = `${word}-${i}`
+  }
+
+  return label
 }
