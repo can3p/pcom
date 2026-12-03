@@ -203,6 +203,72 @@ figcaption p,
   font-size: 14px;
 }
 
+/* the picture of the person a mail is from, beside the line naming them;
+   without a picture, or with images blocked, the cell shows their initial
+   on its colour */
+.mail-from {
+  margin: 0 0 16px;
+  border-collapse: collapse;
+}
+
+.mail-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 40px;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.mail-avatar-img {
+  display: block;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+
+.mail-from-text {
+  padding: 0 0 0 12px;
+  vertical-align: middle;
+}
+
+.mail-from-text h1,
+.mail-from-text p {
+  margin: 0;
+}
+
+.mail-avatar-hue-1 {
+  background-color: #dfe6cc; /* --avatar-hue-1-bg */
+  color: #3f5020; /* --avatar-hue-1-fg */
+}
+
+.mail-avatar-hue-2 {
+  background-color: #f0d9cc; /* --avatar-hue-2-bg */
+  color: #7a3b22; /* --avatar-hue-2-fg */
+}
+
+.mail-avatar-hue-3 {
+  background-color: #efe2bf; /* --avatar-hue-3-bg */
+  color: #6b5113; /* --avatar-hue-3-fg */
+}
+
+.mail-avatar-hue-4 {
+  background-color: #d7e0ea; /* --avatar-hue-4-bg */
+  color: #2f4760; /* --avatar-hue-4-fg */
+}
+
+.mail-avatar-hue-5 {
+  background-color: #e8d6e3; /* --avatar-hue-5-bg */
+  color: #5d3256; /* --avatar-hue-5-fg */
+}
+
+.mail-avatar-hue-6 {
+  background-color: #d3e6e1; /* --avatar-hue-6-bg */
+  color: #24564b; /* --avatar-hue-6-fg */
+}
+
 @media (prefers-color-scheme: dark) {
   body,
   .mail-ground {
@@ -253,5 +319,35 @@ figcaption p,
   .mail-lead,
   figcaption {
     color: #a79e8b; /* --muted */
+  }
+
+  .mail-avatar-hue-1 {
+    background-color: #3a4325; /* --avatar-hue-1-bg */
+    color: #d4e0a6; /* --avatar-hue-1-fg */
+  }
+
+  .mail-avatar-hue-2 {
+    background-color: #4a3027; /* --avatar-hue-2-bg */
+    color: #f2c2a8; /* --avatar-hue-2-fg */
+  }
+
+  .mail-avatar-hue-3 {
+    background-color: #463b20; /* --avatar-hue-3-bg */
+    color: #ecd391; /* --avatar-hue-3-fg */
+  }
+
+  .mail-avatar-hue-4 {
+    background-color: #2b3a4a; /* --avatar-hue-4-bg */
+    color: #b9cde2; /* --avatar-hue-4-fg */
+  }
+
+  .mail-avatar-hue-5 {
+    background-color: #42293d; /* --avatar-hue-5-bg */
+    color: #e3bfd9; /* --avatar-hue-5-fg */
+  }
+
+  .mail-avatar-hue-6 {
+    background-color: #213f39; /* --avatar-hue-6-bg */
+    color: #a9dccf; /* --avatar-hue-6-fg */
   }
 }

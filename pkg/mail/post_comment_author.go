@@ -24,7 +24,9 @@ type postComment struct {
 	UniqueUserID string
 	CommentID    string
 	Commenter    string
-	Subject      string
+	// Avatar is the commenter's picture.
+	Avatar  Avatar
+	Subject string
 	// URL is the url the post links to, empty when it links to none.
 	URL string
 	// Link is the absolute link to the comment.
@@ -72,6 +74,7 @@ func newPostComment(site links.Site, from string, mediaReplacer types.Replacer[s
 		UniqueUserID: recipient.ID,
 		CommentID:    comment.ID,
 		Commenter:    commenter.Username,
+		Avatar:       avatarOf(site, commenter),
 		Subject:      postops.PostSubject(post.Subject),
 		Link:         site.Abs("comment", post.ID, comment.ID),
 		Body:         body,
@@ -102,31 +105,37 @@ func postCommentSamples(name, to, body string) []postCommentSample {
 		subject     = "Original Post"
 	)
 
+	picture := postComment{
+		Site: SampleSite, From: SampleFrom, To: to, UniqueUserID: "user-2", CommentID: "comment-1", Commenter: "alice", Avatar: sampleAvatar("alice", true),
+		Subject: subject, URL: "", Link: commentLink, Body: body, BodyHTML: template.HTML("<p>" + body + "</p>\n"), //nolint:gosec // sample data, a constant
+	}
+
 	return []postCommentSample{
+		{name + "_picture", picture},
 		{name, postComment{
-			Site: SampleSite, From: SampleFrom, To: to, UniqueUserID: "user-2", CommentID: "comment-1", Commenter: "alice",
+			Site: SampleSite, From: SampleFrom, To: to, UniqueUserID: "user-2", CommentID: "comment-1", Commenter: "alice", Avatar: sampleAvatar("alice", false),
 			Subject: subject, URL: "", Link: commentLink, Body: body, BodyHTML: template.HTML("<p>" + body + "</p>\n"), //nolint:gosec // sample data, a constant
 			Edited: false, EditedAt: time.Time{},
 		}},
 		{name + "_edited", postComment{
-			Site: SampleSite, From: SampleFrom, To: "recipient@example.test", UniqueUserID: "user-2", CommentID: "comment-1", Commenter: "alice",
+			Site: SampleSite, From: SampleFrom, To: "recipient@example.test", UniqueUserID: "user-2", CommentID: "comment-1", Commenter: "alice", Avatar: sampleAvatar("alice", false),
 			Subject: subject, URL: "", Link: commentLink, Body: "Nice post, edited!", BodyHTML: "<p>Nice post, edited!</p>\n",
 			Edited: true, EditedAt: time.Date(2026, 9, 30, 12, 0, 0, 0, time.UTC),
 		}},
 		{name + "_with_url", postComment{
-			Site: SampleSite, From: SampleFrom, To: to, UniqueUserID: "user-2", CommentID: "comment-1", Commenter: "alice",
+			Site: SampleSite, From: SampleFrom, To: to, UniqueUserID: "user-2", CommentID: "comment-1", Commenter: "alice", Avatar: sampleAvatar("alice", false),
 			Subject: subject, URL: "https://example.com/article", Link: commentLink, Body: body, BodyHTML: template.HTML("<p>" + body + "</p>\n"), //nolint:gosec // sample data, a constant
 			Edited: false, EditedAt: time.Time{},
 		}},
 		{name + "_markup", postComment{
-			Site: SampleSite, From: SampleFrom, To: to, UniqueUserID: "user-2", CommentID: "comment-1", Commenter: "alice",
+			Site: SampleSite, From: SampleFrom, To: to, UniqueUserID: "user-2", CommentID: "comment-1", Commenter: "alice", Avatar: sampleAvatar("alice", false),
 			Subject: subject, URL: "", Link: commentLink,
 			Body:     "Nice **post**, see [the docs](https://example.com/a?b=1&c=2).\n\n- one\n- <script>alert(1)</script>\n\n> quoted & \"done\"",
 			BodyHTML: "<p>Nice <strong>post</strong>, see <a href=\"https://example.com/a?b=1&amp;c=2\">the docs</a>.</p>\n<ul>\n<li>one</li>\n<li>\n<!-- raw HTML omitted -->\n</li>\n</ul>\n<blockquote>\n<p>quoted &amp; &quot;done&quot;</p>\n</blockquote>\n",
 			Edited:   false, EditedAt: time.Time{},
 		}},
 		{name + "_markup_long_subject", postComment{
-			Site: SampleSite, From: SampleFrom, To: to, UniqueUserID: "user-2", CommentID: "comment-1", Commenter: "alice",
+			Site: SampleSite, From: SampleFrom, To: to, UniqueUserID: "user-2", CommentID: "comment-1", Commenter: "alice", Avatar: sampleAvatar("alice", false),
 			Subject: "A <b>very</b> long & \"quoted\" subject that goes on and on to see how a mail client wraps a subject line of this length, past any sensible limit",
 			URL:     "", Link: commentLink, Body: "Nice **post**!", BodyHTML: "<p>Nice <strong>post</strong>!</p>\n",
 			Edited: false, EditedAt: time.Time{},

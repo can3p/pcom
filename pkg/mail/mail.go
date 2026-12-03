@@ -52,7 +52,7 @@
 // output of a mail's <name>.html, which html/template has already escaped, to
 // hand it to the layout.
 //
-// Every HTML mail has one look, built from three shared templates that
+// Every HTML mail has one look, built from the shared templates that
 // declare parses with the mail's own: _layout.html is the document around
 // the HTML part (the "pcom" wordmark linking to the site, the content on the
 // page's ground, and the footer saying why the reader gets the mail),
@@ -64,7 +64,10 @@
 // nothing nests a box in a box), mail-post-title for the linked title of a
 // quoted post, mail-lead for the line above quoted content saying what the
 // mail is about, mail-code for a login or confirmation code and mail-muted
-// for fine print. The layout and footer read
+// for fine print. A mail from a person puts their picture beside the line
+// that names them: a mail-from table whose row holds {{template "avatar"
+// .Avatar}} (_avatar.html, the one image a mail's own templates show) and a
+// mail-from-text cell. The layout and footer read
 // the Header: Site for the links, Audience for the footer's wording, and for
 // a subscriber AuthorUsername, ManageURL and UnsubscribeURL, which both parts
 // of the footer link to.
@@ -202,6 +205,9 @@ const (
 	layoutTemplate = "_layout.html"
 	cssTemplate    = "mail.css"
 	footerTemplate = "_footer.txt"
+	// avatarTemplate defines "avatar", the cell of a sender's picture, which
+	// every HTML part may use.
+	avatarTemplate = "_avatar.html"
 )
 
 // Definition is one declared mail: its email type, its parsed templates and
@@ -406,7 +412,7 @@ func parse[In Input](emailType, name string, samples func() []Sample[In]) *Defin
 		name:      name,
 		subject:   texttemplate.Must(texttemplate.New(name+".subject.txt").ParseFS(templatesFS, "templates/"+name+".subject.txt")),
 		text:      texttemplate.Must(texttemplate.New(name+".txt").ParseFS(templatesFS, "templates/"+name+".txt")),
-		html:      htmltemplate.Must(htmltemplate.New(name+".html").ParseFS(templatesFS, "templates/"+name+".html")),
+		html:      htmltemplate.Must(htmltemplate.New(name+".html").ParseFS(templatesFS, "templates/"+name+".html", "templates/"+avatarTemplate)),
 		layout:    layout,
 		footer:    texttemplate.Must(texttemplate.New(footerTemplate).ParseFS(templatesFS, "templates/"+footerTemplate)),
 		samples:   samples,
