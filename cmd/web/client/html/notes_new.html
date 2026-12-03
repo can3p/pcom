@@ -44,7 +44,8 @@
   </section>
 
   <form class="box capture-type" hidden hx-boost="false"
-        data-notes-capture-target="typer" data-action="submit->notes-capture#saveText">
+        data-notes-capture-target="typer" data-action="submit->notes-capture#saveText"
+        autocomplete="off">
     <textarea rows="6" aria-label="Note" placeholder="Write the thought down." data-notes-capture-target="text"></textarea>
     <div class="capture-acts">
       <button type="button" class="btn btn-secondary" data-action="notes-capture#cancelText">Cancel</button>

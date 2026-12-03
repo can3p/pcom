@@ -17,7 +17,8 @@
         hx-post="{{ link "form_note_create" }}"
         hx-target="#note-capture-status"
         hx-swap="innerHTML"
-        data-notes-target="capture">
+        data-notes-target="capture"
+        autocomplete="off">
     <div class="box ed-box mdeditor"
          data-controller="mdeditor"
          data-mdeditor-upload-value="{{ link "action" "upload_media" }}">

@@ -6,6 +6,7 @@
       hx-post="{{ if .EditID }}{{ link "edit_comment" .EditID }}{{ else }}{{ link "form_new_comment" }}{{ end }}"
       hx-swap="outerHTML scroll:no-scroll"
       hx-disabled-elt="this"
+      autocomplete="off"
       >
 
   {{ if .ReplyTo }}
@@ -26,7 +27,7 @@
     {{ template "partial--editor-toolbar.html" toMap "UploadID" (printf "file_upload%v%v%v" .PostID .ReplyTo .EditID) }}
 
     <label class="sr-only" for="commentBody{{ .PostID }}{{ .ReplyTo }}{{ .EditID }}">Your Comment</label>
-    <textarea class="comment-textarea" name="body" rows="3" placeholder="Add a comment" id="commentBody{{ .PostID }}{{ .ReplyTo }}{{ .EditID }}" autocomplete="off" required{{ if (.Errors.HasError "body") }} aria-invalid="true" aria-describedby="commentError{{ .PostID }}{{ .ReplyTo }}{{ .EditID }}"{{ end }}>{{ if .Input }}{{ .Input.Body }}{{ else }}{{ .Body }}{{ end }}</textarea>
+    <textarea class="comment-textarea" name="body" rows="3" placeholder="Add a comment" id="commentBody{{ .PostID }}{{ .ReplyTo }}{{ .EditID }}" required{{ if (.Errors.HasError "body") }} aria-invalid="true" aria-describedby="commentError{{ .PostID }}{{ .ReplyTo }}{{ .EditID }}"{{ end }}>{{ if .Input }}{{ .Input.Body }}{{ else }}{{ .Body }}{{ end }}</textarea>
     {{ if (.Errors.HasError "body") }}
     <p class="field-error" id="commentError{{ .PostID }}{{ .ReplyTo }}{{ .EditID }}">{{ .Errors.body }}</p>
     {{ end }}
