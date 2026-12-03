@@ -4,6 +4,8 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"image"
+	_ "image/jpeg"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -181,6 +183,35 @@ func TestGetImage_Resize(t *testing.T) {
 			require.Equal(t, c.wantH, resized.Height())
 		})
 	}
+}
+
+func TestGetImage_JPEGClass(t *testing.T) {
+	ctx := context.Background()
+	storage := fakestorage.New()
+	require.NoError(t, storage.UploadFile(ctx, "test.jpg", createTestImage(t, 200, 200), "image/jpeg"))
+
+	srv := newServer(t, storage,
+		server.WithClass("mail", server.ClassParams{Width: 50, Height: 50, JPEG: true}),
+		server.WithClass("web", server.ClassParams{Width: 50, Height: 50}))
+
+	reader, mime, err := srv.GetImage(ctx, "test.jpg", "mail")
+	require.NoError(t, err)
+	require.Equal(t, "image/jpeg", mime)
+
+	data := testutil.Must(io.ReadAll(reader))(t)
+	_, format, err := image.DecodeConfig(bytes.NewReader(data))
+	require.NoError(t, err)
+	require.Equal(t, "jpeg", format)
+
+	img := testutil.Must(vips.NewImageFromReader(bytes.NewReader(data)))(t)
+	defer img.Close()
+	require.Equal(t, 50, img.Width())
+	require.Equal(t, 50, img.Height())
+
+	// a class without the flag still answers WebP
+	_, mime, err = srv.GetImage(ctx, "test.jpg", "web")
+	require.NoError(t, err)
+	require.Equal(t, "image/webp", mime)
 }
 
 func TestGetImage_ZeroDimensionClass(t *testing.T) {

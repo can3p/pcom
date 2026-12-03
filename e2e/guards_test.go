@@ -327,6 +327,7 @@ var guardRoutes = []guardRoute{
 
 	// /controls/action (actions.go and logout)
 	{http.MethodPost, "/controls/action/logout", staticPath("/controls/action/logout"), noExtra},
+	{http.MethodPost, "/controls/action/remove_picture", staticPath("/controls/action/remove_picture"), noExtra},
 	{http.MethodPost, "/controls/action/remove_from_whitelist", staticPath("/controls/action/remove_from_whitelist"),
 		func(w *guardWorld) map[string]string { return map[string]string{"userId": w.stranger.ID} }},
 	{http.MethodPost, "/controls/action/create_connection", staticPath("/controls/action/create_connection"),
@@ -469,6 +470,10 @@ var guardRoutes = []guardRoute{
 		func(*guardWorld) map[string]string { return map[string]string{"styles": "body { color: red }"} }},
 	{http.MethodPost, "/controls/form/save_profile", staticPath("/controls/form/save_profile"),
 		func(*guardWorld) map[string]string { return map[string]string{"about": "About me"} }},
+	{http.MethodPost, "/controls/form/save_picture", staticPath("/controls/form/save_picture"),
+		func(*guardWorld) map[string]string {
+			return map[string]string{"source": "nothing.png", "left": "0", "top": "0", "size": "1"}
+		}},
 	{http.MethodPost, "/controls/form/prompt_post", staticPath("/controls/form/prompt_post"),
 		func(w *guardWorld) map[string]string {
 			return map[string]string{"message": "write about it", "recipient_handle": w.friend.Username}
