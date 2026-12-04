@@ -101,6 +101,15 @@ func (s Server) GetImage(ctx context.Context, fname string, class string) (io.Re
 		return nil, "", err
 	}
 
+	defer img.Close()
+
+	// turn a photo by its EXIF orientation here, not in the browser: browsers
+	// don't all honour the tag in WebP, and the bounds below are of the image
+	// as it is shown
+	if err := img.AutoRotate(); err != nil {
+		return nil, "", err
+	}
+
 	params, hasClass := s.options.classMap[class]
 
 	if hasClass {
