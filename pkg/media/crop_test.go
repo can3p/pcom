@@ -10,6 +10,8 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/require"
+
+	"github.com/can3p/pcom/pkg/testutil"
 )
 
 func TestCropRect(t *testing.T) {
@@ -97,26 +99,6 @@ func encodeJPEG(t *testing.T, img image.Image) []byte {
 	require.NoError(t, jpeg.Encode(&buf, img, &jpeg.Options{Quality: 100}))
 
 	return buf.Bytes()
-}
-
-// withOrientation inserts an EXIF APP1 segment with the orientation tag right
-// after the SOI marker of a JPEG.
-func withOrientation(t *testing.T, jpg []byte, orientation byte) []byte {
-	t.Helper()
-
-	app1 := []byte{
-		0xFF, 0xE1, 0x00, 0x22, // APP1, length 34
-		'E', 'x', 'i', 'f', 0, 0,
-		'M', 'M', 0x00, 0x2A, 0x00, 0x00, 0x00, 0x08, // TIFF header, IFD at 8
-		0x00, 0x01, // one entry
-		0x01, 0x12, 0x00, 0x03, 0x00, 0x00, 0x00, 0x01, 0x00, orientation, 0x00, 0x00,
-		0x00, 0x00, 0x00, 0x00, // no next IFD
-	}
-
-	out := append([]byte{}, jpg[:2]...)
-	out = append(out, app1...)
-
-	return append(out, jpg[2:]...)
 }
 
 func decodeJPEG(t *testing.T, b []byte) image.Image {
@@ -208,7 +190,7 @@ func TestCropSquare_Autorotates(t *testing.T) {
 
 	// stored 40×20 with red left, blue right; orientation 6 shows it turned
 	// 90° clockwise: 20×40, red on top, blue at the bottom
-	src := withOrientation(t, encodeJPEG(t, halves(40, 20)), 6)
+	src := testutil.WithOrientation(encodeJPEG(t, halves(40, 20)), 6)
 
 	tests := []struct {
 		name string
@@ -257,7 +239,7 @@ func TestCropSquare_FlattensAlphaOnWhite(t *testing.T) {
 func TestCropSquare_StripsMetadata(t *testing.T) {
 	t.Parallel()
 
-	src := withOrientation(t, encodeJPEG(t, halves(40, 40)), 1)
+	src := testutil.WithOrientation(encodeJPEG(t, halves(40, 40)), 1)
 
 	out, err := CropSquare(src, Crop{Size: 1}, 16)
 	require.NoError(t, err)

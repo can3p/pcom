@@ -384,3 +384,26 @@ func TestServeImage(t *testing.T) {
 		require.True(t, closeCalled, "reader should have been closed")
 	})
 }
+
+// A photo taken turned is served upright: the browser isn't trusted to apply
+// the EXIF orientation of a WebP.
+func TestGetImage_Autorotates(t *testing.T) {
+	ctx := context.Background()
+	storage := fakestorage.New()
+	// stored 40×20, orientation 6 shows it 20×40
+	require.NoError(t, storage.UploadFile(ctx, "turned.jpg", testutil.WithOrientation(createTestImage(t, 40, 20), 6), "image/jpeg"))
+
+	srv := newServer(t, storage,
+		server.WithClass("full", server.ClassParams{Width: 1200, Height: 900}),
+		server.WithClass("small", server.ClassParams{Width: 10, Height: 10}))
+
+	for class, want := range map[string][2]int{"full": {20, 40}, "small": {5, 10}} {
+		reader, _, err := srv.GetImage(ctx, "turned.jpg", class)
+		require.NoError(t, err)
+
+		img := testutil.Must(vips.NewImageFromReader(reader))(t)
+		require.Equal(t, want, [2]int{img.Width(), img.Height()}, class)
+		require.Equal(t, 1, max(img.Orientation(), 1), class)
+		img.Close()
+	}
+}
