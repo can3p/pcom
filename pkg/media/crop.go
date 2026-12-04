@@ -34,7 +34,7 @@ func CropSquare(src []byte, c Crop, size int) ([]byte, error) {
 	}
 	defer img.Close()
 
-	// the browser shows the photo turned by its EXIF orientation, and the
+	// the media server serves the photo turned by its EXIF orientation, and the
 	// crop is of what it showed
 	if err := img.AutoRotate(); err != nil {
 		return nil, fmt.Errorf("autorotate: %w", err)
