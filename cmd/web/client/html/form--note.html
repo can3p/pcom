@@ -17,7 +17,8 @@
       hx-post="{{ link "form_note_edit" .Note.ID }}"
       hx-target="#note-status"
       hx-swap="innerHTML"
-      hx-trigger="change delay:2s, keyup delay:2s, submit">
+      hx-trigger="change delay:2s, keyup delay:2s, submit"
+      autocomplete="off">
   <div class="ed-field">
     {{ template "note_editor" toMap "Body" .Note.Body "OOB" false }}
   </div>
