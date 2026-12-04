@@ -181,6 +181,12 @@ is the user's view).
   pixels, with EXIF orientation applied and metadata dropped. It is public to anyone with its URL, like other
   uploaded images. Replaced or removed pictures and the uploads they were cut from stay until stale-image
   deletion (#278) exists.
+- **The picture stands next to the name wherever a person's post, comment or prompt appears**: the journal
+  heading, a post's byline in lists and on its page, comments, comment activity in the feed, prompts and a shared
+  post. It sits inside the name's link, so it adds no link of its own, and is hidden from screen readers since the
+  name follows. Without a picture the first letter of the username shows on one of six colours picked by the
+  username, rendered as text so it costs no request. Sizes are named (`avatar .Author "comment"`) and their pixels
+  live only in `_tokens.scss`; every size shows the one `avatar` image, which the browser scales.
 - **User CSS targets the `us-*` classes, and they are a contract.** A user's styles load on their journal,
   their posts, the feed and explore, inside `.user-styles-applied`. The `us-*` classes keep their names and the
   elements they mark (the list is under Styles in `docs/guide/settings.md`), so a redesign doesn't break

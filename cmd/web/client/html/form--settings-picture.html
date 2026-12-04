@@ -18,9 +18,9 @@
 
     <div class="picture-row" data-avatar-crop-target="current">
       {{ with avatar_url .Owner }}
-      <img class="avatar picture-current" src="{{ . }}" alt="Your picture" width="72" height="72">
+      <img class="avatar avatar--journal" src="{{ . }}" alt="Your picture">
       {{ else }}
-      <span class="avatar picture-current picture-none" aria-hidden="true"></span>
+      {{ avatar .Owner "journal" }}
       {{ end }}
       <div class="settings-row">
         <button type="button" class="btn btn-secondary" data-action="avatar-crop#choose">{{ if .Owner.AvatarUploadID }}Change picture{{ else }}Upload picture{{ end }}</button>

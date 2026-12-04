@@ -34,6 +34,13 @@
   }
 }
 
+// A journal heading with the author's picture in front of the name.
+.user-header--who {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
 .page-title {
   margin: 0;
   font: 800 36px/1.2 var(--font-read);

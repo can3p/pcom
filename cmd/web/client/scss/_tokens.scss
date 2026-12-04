@@ -72,6 +72,28 @@ $golos-subsets: (
   // the accent bar under the single post's title
   --title-rule-width: 4px;
 
+  // Profile picture sizes, by where the picture is: .avatar--<name>. The media
+  // server's avatar class is twice the largest, so keep them under 64px.
+  --avatar-journal: 64px;
+  --avatar-byline: 32px;
+  --avatar-list: 28px;
+  --avatar-comment: 24px;
+  --avatar-inline: 20px;
+
+  // The lettered circle of a user without a picture: background and letter.
+  --avatar-hue-1-bg: #dfe6cc;
+  --avatar-hue-1-fg: #3f5020;
+  --avatar-hue-2-bg: #f0d9cc;
+  --avatar-hue-2-fg: #7a3b22;
+  --avatar-hue-3-bg: #efe2bf;
+  --avatar-hue-3-fg: #6b5113;
+  --avatar-hue-4-bg: #d7e0ea;
+  --avatar-hue-4-fg: #2f4760;
+  --avatar-hue-5-bg: #e8d6e3;
+  --avatar-hue-5-fg: #5d3256;
+  --avatar-hue-6-bg: #d3e6e1;
+  --avatar-hue-6-fg: #24564b;
+
   --page-width: 1040px;
   --prose-width: 680px;
 
@@ -104,6 +126,19 @@ $golos-subsets: (
   --on-accent: #1f1c17;
   --ok: #a9cf8e;
   --err: #f0937e;
+
+  --avatar-hue-1-bg: #3a4325;
+  --avatar-hue-1-fg: #d4e0a6;
+  --avatar-hue-2-bg: #4a3027;
+  --avatar-hue-2-fg: #f2c2a8;
+  --avatar-hue-3-bg: #463b20;
+  --avatar-hue-3-fg: #ecd391;
+  --avatar-hue-4-bg: #2b3a4a;
+  --avatar-hue-4-fg: #b9cde2;
+  --avatar-hue-5-bg: #42293d;
+  --avatar-hue-5-fg: #e3bfd9;
+  --avatar-hue-6-bg: #213f39;
+  --avatar-hue-6-fg: #a9dccf;
 }
 
 [data-theme="dark"] {
