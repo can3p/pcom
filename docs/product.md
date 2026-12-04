@@ -85,7 +85,9 @@ options weighed go into the history of the wave that built it (`docs/archive/his
   named like a draft and marked "not saved as a draft yet" (and "answers a prompt" for a prompt's pad), linking to the
   Write page it is written on. It has no delete button: Discard is in the editor.
 - **The server's text wins on a reload.** The post form has `autocomplete="off"`, so a browser that refills form
-  fields on a reload (Firefox, Safari) doesn't put back text or a revision older than the post's or the pad's.
+  fields on a reload (Firefox, Safari) doesn't put back text or a revision older than the post's or the pad's. Every
+  form that holds written text (notes, note capture, comments) does the same: a refilled stale text would be autosaved
+  or sent again.
 
 ## Comments
 
