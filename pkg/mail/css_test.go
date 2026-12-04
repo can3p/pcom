@@ -2,6 +2,7 @@ package mail_test
 
 import (
 	"os"
+	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
@@ -33,7 +34,7 @@ func TestMailCSS_MatchesTokens(t *testing.T) {
 		css    string
 		tokens map[string]string
 	}{{"light", lightCSS, light}, {"dark", darkCSS, dark}} {
-		named := regexp.MustCompile(`(#[0-9a-fA-F]{3,8});\s*/\*\s*(--[a-z-]+)\s*\*/`).FindAllStringSubmatch(part.css, -1)
+		named := regexp.MustCompile(`(#[0-9a-fA-F]{3,8});\s*/\*\s*(--[a-z0-9-]+)\s*\*/`).FindAllStringSubmatch(part.css, -1)
 		require.NotEmpty(t, named, part.name)
 		require.Len(t, regexp.MustCompile(`#[0-9a-fA-F]{3,8}\b`).FindAllString(part.css, -1), len(named),
 			"every %s colour in mail.css names its token in a comment", part.name)
@@ -113,6 +114,7 @@ func TestMails_FooterReason(t *testing.T) {
 		"subscriber_confirm":               entered,
 		"subscriber_manage_link":           entered,
 		"subscriber_new_post":              subscribed,
+		"subscriber_new_post_picture":      subscribed,
 		"subscriber_new_post_cut":          subscribed,
 		"subscriber_new_post_no_subject":   subscribed,
 		"subscriber_new_post_with_url":     subscribed,
@@ -158,11 +160,32 @@ func tokens(t *testing.T, scss, opening string) map[string]string {
 	block, _, _ = strings.Cut(block, "}")
 
 	out := map[string]string{}
-	for _, m := range regexp.MustCompile(`(--[a-z-]+):\s*(#[0-9a-fA-F]{3,8});`).FindAllStringSubmatch(block, -1) {
+	for _, m := range regexp.MustCompile(`(--[a-z0-9-]+):\s*(#[0-9a-fA-F]{3,8});`).FindAllStringSubmatch(block, -1) {
 		out[m[1]] = m[2]
 	}
 
 	require.NotEmpty(t, out, opening)
 
 	return out
+}
+
+// The sender's picture is the one image a mail's own templates show
+// (docs/product.md, Interface); any other image in a mail comes from a post or
+// comment the mail quotes.
+func TestMailTemplates_OnlyTheAvatarIsAnImage(t *testing.T) {
+	t.Parallel()
+
+	files, err := filepath.Glob("templates/*.html")
+	require.NoError(t, err)
+	require.NotEmpty(t, files)
+
+	for _, f := range files {
+		if filepath.Base(f) == "_avatar.html" {
+			continue
+		}
+
+		require.NotContains(t, strings.ToLower(readFile(t, f)), "<img", f)
+	}
+
+	require.Contains(t, readFile(t, "templates/_avatar.html"), "<img")
 }

@@ -20,7 +20,9 @@ type NewPostInput struct {
 	ConnectionID string
 	To           string
 	Username     string
-	Subject      string
+	// Avatar is the picture of the person the mail is from.
+	Avatar  Avatar
+	Subject string
 	// LinkedURL is the url the post links to, empty when it has none.
 	LinkedURL string
 	Link      string
@@ -56,10 +58,15 @@ func newPostSamples() []Sample[NewPostInput] {
 	sample := func(subject, linkedURL, body string) NewPostInput {
 		return NewPostInput{
 			Site: SampleSite, From: SampleFrom, PostID: "post-1", ConnectionID: "user-2", To: "connection@example.test",
-			Username: "alice", Subject: subject, LinkedURL: linkedURL,
+			Username: "alice", Avatar: sampleAvatar("alice", false), Subject: subject, LinkedURL: linkedURL,
 			Link: SampleSite.Abs("post", "post-1"),
 			Body: newPostBody(SampleSite, "post-1", body, keep),
 		}
+	}
+
+	withPicture := func(in NewPostInput) NewPostInput {
+		in.Avatar = sampleAvatar(in.Username, true)
+		return in
 	}
 
 	const body = "This is a test post body"
@@ -73,6 +80,7 @@ func newPostSamples() []Sample[NewPostInput] {
 
 	return []Sample[NewPostInput]{
 		{Name: "new_post", Input: sample("Test Post", "", body)},
+		{Name: "new_post_picture", Input: withPicture(sample("Test Post", "", body))},
 		{Name: "new_post_no_subject", Input: sample(postops.PostSubject(nil), "", body)},
 		{Name: "new_post_with_url", Input: sample("Check out this article", "https://example.com/article", body)},
 		{Name: "new_post_special_chars", Input: sample(`Test <b>bold</b> and "quotes"`, "", body)},
@@ -99,6 +107,7 @@ func NewPost(site links.Site, from string, mediaReplacer types.Replacer[string],
 		ConnectionID: connection.ID,
 		To:           connection.Email,
 		Username:     user.Username,
+		Avatar:       avatarOf(site, user),
 		Subject:      postops.PostSubject(post.Subject),
 		Link:         site.Abs("post", post.ID),
 		// there reason to omit body in the text version is that we should redo the logic with cut, gallery etc

@@ -50,6 +50,18 @@ func TestNewPost_MatchesSamples(t *testing.T) {
 	}
 }
 
+func TestNewPost_AuthorPicture(t *testing.T) {
+	t.Parallel()
+
+	user, connection := postUsers()
+	withPicture := *user
+	withPicture.AvatarUploadID = new("0190e7a4-5a1e-7000-8000-000000000001")
+	post := &model.Post{ID: "post-1", Subject: new("Test Post"), Body: "This is a test post body", UserID: user.ID}
+
+	got := mail.NewPost(mail.SampleSite, testFrom, keepMedia, &withPicture, connection, post)
+	require.Equal(t, sampleEnvelope(t, "new_post_picture"), got)
+}
+
 func TestNewPost_NotToMyself(t *testing.T) {
 	t.Parallel()
 

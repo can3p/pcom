@@ -14,8 +14,10 @@ type PostPromptInput struct {
 	PromptID string
 	To       string
 	Asker    string
-	Message  string
-	Link     string
+	// Avatar is the asker's picture.
+	Avatar  Avatar
+	Message string
+	Link    string
 }
 
 // Header addresses the mail to the recipient of the prompt, unique per
@@ -29,13 +31,19 @@ var postPromptMail = declare("post_prompt", "post_prompt", postPromptSamples)
 func postPromptSamples() []Sample[PostPromptInput] {
 	sample := func(message string) PostPromptInput {
 		return PostPromptInput{
-			Site: SampleSite, From: SampleFrom, PromptID: "prompt-1", To: "recipient@example.test", Asker: "alice",
+			Site: SampleSite, From: SampleFrom, PromptID: "prompt-1", To: "recipient@example.test", Asker: "alice", Avatar: sampleAvatar("alice", false),
 			Message: message, Link: SampleSite.Abs("write", "prompt", "prompt-1"),
 		}
 	}
 
+	withPicture := func(in PostPromptInput) PostPromptInput {
+		in.Avatar = sampleAvatar(in.Asker, true)
+		return in
+	}
+
 	return []Sample[PostPromptInput]{
 		{Name: "post_prompt", Input: sample("What is your favorite hobby?")},
+		{Name: "post_prompt_picture", Input: withPicture(sample("What is your favorite hobby?"))},
 		{Name: "post_prompt_markup", Input: sample(`What is <b>bold</b> & "quoted" <script>alert(1)</script>?`)},
 	}
 }
@@ -54,6 +62,7 @@ func PostPrompt(site links.Site, from string, asker *model.User, recipient *mode
 		PromptID: postPrompt.ID,
 		To:       recipient.Email,
 		Asker:    asker.Username,
+		Avatar:   avatarOf(site, asker),
 		Message:  postPrompt.Message,
 		Link:     site.Abs("write", "prompt", postPrompt.ID),
 	})
