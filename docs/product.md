@@ -177,6 +177,10 @@ is the user's view).
 
 - **The About text is shown on the journal only**, under an "About" heading, capped by
   `PROFILE_ABOUT_MAX_LENGTH`.
+- **The picture is a square cut on the server from the user's own upload**, stored as a JPEG of `AVATAR_SIZE`
+  pixels, with EXIF orientation applied and metadata dropped. It is public to anyone with its URL, like other
+  uploaded images. Replaced or removed pictures and the uploads they were cut from stay until stale-image
+  deletion (#278) exists.
 - **User CSS targets the `us-*` classes, and they are a contract.** A user's styles load on their journal,
   their posts, the feed and explore, inside `.user-styles-applied`. The `us-*` classes keep their names and the
   elements they mark (the list is under Styles in `docs/guide/settings.md`), so a redesign doesn't break

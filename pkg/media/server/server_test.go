@@ -4,6 +4,8 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"image"
+	_ "image/jpeg"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -183,6 +185,35 @@ func TestGetImage_Resize(t *testing.T) {
 	}
 }
 
+func TestGetImage_JPEGClass(t *testing.T) {
+	ctx := context.Background()
+	storage := fakestorage.New()
+	require.NoError(t, storage.UploadFile(ctx, "test.jpg", createTestImage(t, 200, 200), "image/jpeg"))
+
+	srv := newServer(t, storage,
+		server.WithClass("mail", server.ClassParams{Width: 50, Height: 50, JPEG: true}),
+		server.WithClass("web", server.ClassParams{Width: 50, Height: 50}))
+
+	reader, mime, err := srv.GetImage(ctx, "test.jpg", "mail")
+	require.NoError(t, err)
+	require.Equal(t, "image/jpeg", mime)
+
+	data := testutil.Must(io.ReadAll(reader))(t)
+	_, format, err := image.DecodeConfig(bytes.NewReader(data))
+	require.NoError(t, err)
+	require.Equal(t, "jpeg", format)
+
+	img := testutil.Must(vips.NewImageFromReader(bytes.NewReader(data)))(t)
+	defer img.Close()
+	require.Equal(t, 50, img.Width())
+	require.Equal(t, 50, img.Height())
+
+	// a class without the flag still answers WebP
+	_, mime, err = srv.GetImage(ctx, "test.jpg", "web")
+	require.NoError(t, err)
+	require.Equal(t, "image/webp", mime)
+}
+
 func TestGetImage_ZeroDimensionClass(t *testing.T) {
 	// A degenerate 0x0 class must not crash GetImage.
 	ctx := context.Background()
@@ -352,4 +383,27 @@ func TestServeImage(t *testing.T) {
 		require.NoError(t, srv.ServeImage(ctx, mockGetter, req, w, "test.png"))
 		require.True(t, closeCalled, "reader should have been closed")
 	})
+}
+
+// A photo taken turned is served upright: the browser isn't trusted to apply
+// the EXIF orientation of a WebP.
+func TestGetImage_Autorotates(t *testing.T) {
+	ctx := context.Background()
+	storage := fakestorage.New()
+	// stored 40×20, orientation 6 shows it 20×40
+	require.NoError(t, storage.UploadFile(ctx, "turned.jpg", testutil.WithOrientation(createTestImage(t, 40, 20), 6), "image/jpeg"))
+
+	srv := newServer(t, storage,
+		server.WithClass("full", server.ClassParams{Width: 1200, Height: 900}),
+		server.WithClass("small", server.ClassParams{Width: 10, Height: 10}))
+
+	for class, want := range map[string][2]int{"full": {20, 40}, "small": {5, 10}} {
+		reader, _, err := srv.GetImage(ctx, "turned.jpg", class)
+		require.NoError(t, err)
+
+		img := testutil.Must(vips.NewImageFromReader(reader))(t)
+		require.Equal(t, want, [2]int{img.Width(), img.Height()}, class)
+		require.Equal(t, 1, max(img.Orientation(), 1), class)
+		img.Close()
+	}
 }

@@ -1,0 +1,81 @@
+{{/* The profile picture: the current one (Owner's), and a square cropped from an uploaded image.
+     The avatar-crop controller uploads the image, shows it under a round mask and fills the hidden
+     fields with the square (fractions of the image); Save posts them. */}}
+<form class="settings-form picture-form"
+      method="POST"
+      action="{{ link "form_save_picture" }}"
+      hx-post="{{ link "form_save_picture" }}"
+      hx-swap="outerHTML"
+      hx-disabled-elt="this"
+      data-controller="avatar-crop"
+      data-avatar-crop-upload-value="{{ link "action" "upload_media" }}"
+      data-avatar-crop-image-value="{{ abslink "uploaded_media" "FNAME/full" }}"
+      data-avatar-crop-source-value="{{ .Input.Source }}"
+      data-testid="picture-form"
+      >
+  <div class="field">
+    <span class="field-label" id="pictureLabel">Picture</span>
+
+    <div class="picture-row" data-avatar-crop-target="current">
+      {{ with avatar_url .Owner }}
+      <img class="avatar picture-current" src="{{ . }}" alt="Your picture" width="72" height="72">
+      {{ else }}
+      <span class="avatar picture-current picture-none" aria-hidden="true"></span>
+      {{ end }}
+      <div class="settings-row">
+        <button type="button" class="btn btn-secondary" data-action="avatar-crop#choose">{{ if .Owner.AvatarUploadID }}Change picture{{ else }}Upload picture{{ end }}</button>
+        {{ if .Owner.AvatarUploadID }}
+        <button type="button"
+                class="btn btn-danger"
+                data-controller="action"
+                data-action="action#run"
+                data-action-action-value="remove_picture"
+                data-action-prompt-value="Remove your picture?"
+                >Remove</button>
+        {{ end }}
+      </div>
+    </div>
+
+    <input type="file"
+           accept="image/png,image/jpeg,image/webp,image/heic,image/heif"
+           aria-label="Picture file"
+           hidden
+           data-avatar-crop-target="file"
+           data-action="change->avatar-crop#pick">
+
+    <div class="picture-crop" data-avatar-crop-target="cropper" hidden>
+      <div class="picture-stage"
+           data-avatar-crop-target="stage"
+           data-action="pointerdown->avatar-crop#grab pointermove->avatar-crop#drag pointerup->avatar-crop#drop pointercancel->avatar-crop#drop keydown->avatar-crop#nudge"
+           tabindex="0"
+           role="img"
+           aria-label="The picture inside the circle. Drag it, or move it with the arrow keys.">
+        <div class="picture-mask"></div>
+      </div>
+      <div class="picture-side">
+        <div class="field">
+          <label for="pictureZoom">Zoom</label>
+          <input type="range" id="pictureZoom" min="1" max="4" step="0.01" value="1"
+                 data-avatar-crop-target="zoom"
+                 data-action="input->avatar-crop#zoom">
+        </div>
+        <div class="settings-row">
+          <button type="submit" class="btn btn-primary">Save picture</button>
+          <button type="button" class="btn btn-secondary" data-action="avatar-crop#cancel">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <input type="hidden" name="source" value="{{ .Input.Source }}" data-avatar-crop-target="source">
+    <input type="hidden" name="left" value="{{ .Input.Left }}" data-avatar-crop-target="left">
+    <input type="hidden" name="top" value="{{ .Input.Top }}" data-avatar-crop-target="top">
+    <input type="hidden" name="size" value="{{ .Input.Size }}" data-avatar-crop-target="size">
+
+    <p class="field-help" data-avatar-crop-target="help">PNG, JPEG, WebP or an iPhone photo. It shows as a circle next to your name.</p>
+    {{ if (.Errors.HasError "crop") }}
+    <p class="field-error" id="pictureError">{{ .Errors.crop }}</p>
+    {{ end }}
+  </div>
+
+  {{ template "partial--settings_status.html" . }}
+</form>

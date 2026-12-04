@@ -36,6 +36,10 @@ Add the address of a website or of its RSS feed to follow it in your [feed](feed
 
 Write a short text about yourself, in markdown. It appears under an "About" heading at the top of your journal, for everyone who can open your journal (see [Connections](connections.md)). It can be up to 6,000 characters; leave it empty to remove it.
 
+### Picture
+
+Above the About text, "Upload picture" takes a PNG, JPEG or WebP image, or an iPhone (HEIC) photo, up to the upload size limit of the site. The photo appears under a round mask: drag it, or use the arrow keys, and zoom to place it, then choose "Save picture". "Change picture" replaces it, and "Remove" (after a question) leaves you without one. The picture is cut to a square on the server and stored as a JPEG; the location and other details in the photo's metadata are removed. Anyone who has the address of the picture can open it, as with other uploaded images.
+
 ## Styles
 
 You can add your own CSS, which is applied to your journal, your single-post pages, and your own feed and Explore pages.

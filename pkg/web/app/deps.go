@@ -89,6 +89,9 @@ type Config struct {
 	// DefaultMaxBodySize, media.DefaultMaxUploadSize and
 	// DefaultMaxImportSize.
 	MaxBodySize, MaxUploadSize, MaxImportSize int64
+	// AvatarSize is the side in pixels a profile picture is stored at;
+	// zero means media.DefaultAvatarSize.
+	AvatarSize int
 	// FeedFetch bounds fetching RSS feeds; zero fields keep the reader's
 	// defaults.
 	FeedFetch reader.Limits

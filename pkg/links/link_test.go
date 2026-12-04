@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/can3p/pcom/pkg/links"
+	"github.com/can3p/pcom/pkg/model"
 	"github.com/stretchr/testify/require"
 )
 
@@ -36,6 +37,7 @@ func TestLink_SimpleNames(t *testing.T) {
 		{"form_save_settings", "/controls/form/save_settings"},
 		{"form_user_styles", "/controls/form/save_user_styles"},
 		{"form_save_profile", "/controls/form/save_profile"},
+		{"form_save_picture", "/controls/form/save_picture"},
 		{"form_add_user_feed", "/controls/form/add_user_feed"},
 		{"form_send_invite", "/controls/form/send_invite"},
 		{"form_change_password", "/controls/form/change_password"},
@@ -188,4 +190,41 @@ func TestLink_EditComment(t *testing.T) {
 	t.Parallel()
 
 	require.Equal(t, "/controls/form/edit_comment/c1", links.Link("edit_comment", "c1"))
+}
+
+func TestSite_Avatar(t *testing.T) {
+	t.Parallel()
+
+	const root = "https://example.com"
+	const cdn = "https://cdn.example.com"
+
+	withPicture := &model.User{AvatarUploadID: new("abc-123")}
+	without := &model.User{}
+
+	tests := []struct {
+		name     string
+		site     links.Site
+		user     *model.User
+		wantSite string
+		wantMail string
+	}{
+		{"no picture", links.Site{Root: root}, without, "", ""},
+		{"no picture with cdn", links.Site{Root: root, MediaCDN: cdn}, without, "", ""},
+		{"nil user", links.Site{Root: root}, nil, "", ""},
+		{"picture", links.Site{Root: root}, withPicture,
+			root + "/user-media/abc-123.jpg/avatar", root + "/user-media/abc-123.jpg/avatar-mail"},
+		{"picture on the cdn", links.Site{Root: root, MediaCDN: cdn}, withPicture,
+			cdn + "/abc-123.jpg/avatar", cdn + "/abc-123.jpg/avatar-mail"},
+		{"picture without site root", links.Site{}, withPicture,
+			"/user-media/abc-123.jpg/avatar", "/user-media/abc-123.jpg/avatar-mail"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			require.Equal(t, tt.wantSite, tt.site.Avatar(tt.user))
+			require.Equal(t, tt.wantMail, tt.site.AvatarMail(tt.user))
+		})
+	}
 }

@@ -14,6 +14,9 @@ import (
 type ClassParams struct {
 	Width  int
 	Height int
+	// JPEG serves the class as JPEG instead of WebP, for mail clients that
+	// show no WebP.
+	JPEG bool
 }
 
 type Server struct {
@@ -98,7 +101,18 @@ func (s Server) GetImage(ctx context.Context, fname string, class string) (io.Re
 		return nil, "", err
 	}
 
-	if params, ok := s.options.classMap[class]; ok {
+	defer img.Close()
+
+	// turn a photo by its EXIF orientation here, not in the browser: browsers
+	// don't all honour the tag in WebP, and the bounds below are of the image
+	// as it is shown
+	if err := img.AutoRotate(); err != nil {
+		return nil, "", err
+	}
+
+	params, hasClass := s.options.classMap[class]
+
+	if hasClass {
 		// Resize to fit within the bounding box while maintaining aspect ratio
 		var scale float64
 
@@ -122,6 +136,18 @@ func (s Server) GetImage(ctx context.Context, fname string, class string) (io.Re
 				return nil, "", err
 			}
 		}
+	}
+
+	if params.JPEG {
+		jp := vips.NewJpegExportParams()
+		jp.StripMetadata = true
+
+		b, _, err := img.ExportJpeg(jp)
+		if err != nil {
+			return nil, "", err
+		}
+
+		return bytes.NewReader(b), "image/jpeg", nil
 	}
 
 	ep := vips.NewDefaultWEBPExportParams()

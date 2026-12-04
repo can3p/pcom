@@ -46,6 +46,12 @@ Text you inserted into a post stays in that post. Your notes are deleted with yo
 
 API keys are kept only as a hash: pcom cannot show a key again after it is created.
 
+## Profile picture
+
+Your profile picture is public to anyone who has its link. pcom removes the photo's metadata, including where it
+was taken, from the picture it stores. Replaced or removed pictures, and the photos they were cut from, stay in
+storage; ask the service administration to remove a file.
+
 ## Email subscriptions without an account
 
 You can subscribe by email to an author's public posts without an account. To do that, pcom stores:

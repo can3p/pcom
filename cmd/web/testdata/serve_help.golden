@@ -225,6 +225,10 @@ Help Options:
                                                        image (default:
                                                        20971520)
                                                        [$MAX_UPLOAD_SIZE]
+          --avatar-size=                               Side in pixels a profile
+                                                       picture is stored at
+                                                       (default: 512)
+                                                       [$AVATAR_SIZE]
           --max-import-size=                           Most bytes of a blog
                                                        archive to import
                                                        (default: 104857600)

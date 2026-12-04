@@ -56,7 +56,7 @@ func mountSettingsRoutes(d *Deps, r, controls, controlsForms *gin.RouterGroup) {
 			return
 		}
 
-		c.HTML(http.StatusOK, "settings.html", web.Settings(c, accounts, &userData, view, subscribers))
+		c.HTML(http.StatusOK, "settings.html", web.Settings(c, accounts, d.Services.Media, &userData, view, subscribers))
 	})
 
 	// form maps a settings form to its route: the form is built for the
@@ -89,5 +89,9 @@ func mountSettingsRoutes(d *Deps, r, controls, controlsForms *gin.RouterGroup) {
 
 	controlsForms.POST("/save_profile", form(func(c *gin.Context) gogoForms.Form {
 		return forms.SettingsProfileNew(accounts, auth.GetUserData(c).DBUser)
+	}))
+
+	controlsForms.POST("/save_picture", form(func(c *gin.Context) gogoForms.Form {
+		return forms.SettingsPictureNew(d.Services.Media, auth.GetUserData(c).DBUser)
 	}))
 }

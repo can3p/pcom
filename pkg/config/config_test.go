@@ -203,6 +203,7 @@ func TestServe_EveryVariable(t *testing.T) {
 		{"SHUTDOWN_TIMEOUT", "10s", func(s *config.Serve) any { return s.Web.ShutdownTimeout }, 4 * time.Second, 10 * time.Second},
 		{"MAX_BODY_SIZE", "2048", func(s *config.Serve) any { return s.Limits.MaxBodySize }, int64(app.DefaultMaxBodySize), int64(2048)},
 		{"MAX_UPLOAD_SIZE", "4096", func(s *config.Serve) any { return s.Limits.MaxUploadSize }, int64(media.DefaultMaxUploadSize), int64(4096)},
+		{"AVATAR_SIZE", "256", func(s *config.Serve) any { return s.Limits.AvatarSize }, media.DefaultAvatarSize, 256},
 		{"MAX_IMPORT_SIZE", "8192", func(s *config.Serve) any { return s.Limits.MaxImportSize }, int64(app.DefaultMaxImportSize), int64(8192)},
 		{"RSS_POLL_INTERVAL", "1m", func(s *config.Serve) any { return s.Feeds.PollInterval }, feeds.DefaultPollInterval, time.Minute},
 		{"RSS_FETCH_TIMEOUT", "2s", func(s *config.Serve) any { return s.Feeds.FetchTimeout }, reader.DefaultFeedTimeout, 2 * time.Second},
