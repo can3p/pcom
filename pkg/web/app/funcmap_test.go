@@ -16,7 +16,7 @@ const templatesGlob = "../../../cmd/web/client/html/*.html"
 
 // TestFuncmapParsesAllTemplates is the most valuable single test here: it
 // parses every real template with the funcmap this binary registers, using
-// a stub static asset function so it never needs `yarn build` output. If a
+// a stub static asset function so it never needs `npm run build` output. If a
 // template stops parsing (bad func call, typo'd define, ...) this fails.
 func TestFuncmapParsesAllTemplates(t *testing.T) {
 	stub := func(n string) string {

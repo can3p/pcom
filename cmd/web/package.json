@@ -1,34 +1,26 @@
 {
   "name": "web",
-  "scripts": {
-    "build": "rm -rf dist && webpack --mode=development --progress",
-    "production": "rm -rf dist && webpack --mode=production --progress --devtool=source-map",
-    "watch": "rm -rf dist && webpack --mode=development --watch",
-    "start": "rm -rf dist && webpack-dev-server --open --mode=development"
-  },
   "private": true,
   "license": "unlicensed",
+  "type": "module",
+  "scripts": {
+    "build": "node build.js",
+    "production": "node build.js --production",
+    "watch": "node build.js --watch",
+    "lint": "oxlint --deny-warnings"
+  },
   "dependencies": {
     "@can3p/headless-mde": "^0.1.0",
     "@fontsource/golos-text": "~5.3",
+    "@hotwired/stimulus": "^3.2.2",
     "@justinribeiro/lite-youtube": "^1.9.0",
     "htmx-ext-head-support": "^2.0.5",
     "htmx.org": "^2.0.11",
-    "lazysizes": "^5.3.2",
-    "stimulus": "^3.2.2",
-    "textarea-markdown-editor": "^1.0.4"
+    "lazysizes": "^5.3.2"
   },
   "devDependencies": {
-    "clean-webpack-plugin": "^4.0.0",
-    "copy-webpack-plugin": "^14.0.0",
-    "css-loader": "^7.1.5",
-    "mini-css-extract-plugin": "^2.10.2",
-    "optimize-css-assets-webpack-plugin": "^6.0.1",
-    "sass": "^1.108.2",
-    "sass-loader": "^17.1.1",
-    "terser-webpack-plugin": "^5.6.1",
-    "webpack": "^5.113.0",
-    "webpack-cli": "^7.3.1",
-    "webpack-manifest-plugin": "^6.0.1"
+    "esbuild": "^0.28.2",
+    "oxlint": "^1.96.0",
+    "sass": "^1.108.2"
   }
 }

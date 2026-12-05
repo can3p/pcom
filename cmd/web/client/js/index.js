@@ -1,10 +1,7 @@
-// chunks are served from /static (the production build is rooted at /)
-__webpack_public_path__ = "/static/"
-
 import htmx from 'htmx.org';
 import 'htmx-ext-head-support';
 import { Application } from "@hotwired/stimulus"
-import { definitionsFromContext } from "@hotwired/stimulus-webpack-helpers"
+import controllers from "stimulus:controllers"
 import 'lazysizes';
 import '@justinribeiro/lite-youtube'
 
@@ -32,15 +29,15 @@ htmx.defineExtension('json-enc', {
         }
     },
     
-    encodeParameters : function(xhr, parameters, elt) {
+    encodeParameters : function(xhr, parameters) {
         xhr.overrideMimeType('text/json');
         return (JSON.stringify(parameters));
     }
 });
 
 window.Stimulus = Application.start()
-const context = require.context("./controllers", true, /\.js$/)
-Stimulus.load(definitionsFromContext(context))
+// every controllers/*_controller.js (build.js)
+Stimulus.load(controllers)
 
 // Handle htmx errors during page transitions
 htmx.on('htmx:responseError', function(evt) {
@@ -60,7 +57,7 @@ htmx.on('htmx:responseError', function(evt) {
   htmx.trigger(document.body, 'operation:error', { explanation: message });
 });
 
-htmx.on('htmx:sendError', function(evt) {
+htmx.on('htmx:sendError', function() {
   htmx.trigger(document.body, 'operation:error', {
     explanation: 'Network error - could not reach server'
   });

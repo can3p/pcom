@@ -82,7 +82,7 @@ subagents, whose context is thrown away.
 - Parallel tasks that write files in **one package** (`e2e`, `e2e/browser`) each iterate under
   their own build tag (`//go:build browser && b3`, run with `-tags browser,b3`) and switch to the shared
   tag before reporting, so one agent's half-written file doesn't break the others' compile. Shared build
-  steps such as `yarn build` run once in the coordinator before dispatch, never in each agent.
+  steps such as `npm run build` run once in the coordinator before dispatch, never in each agent.
   Don't have them prefix identifiers with the task id (`e1User`, `b2Anonymous`): the tag already isolates
   them, and the prefix is noise once merged. Name helpers for what they do; a name clash at merge time is
   the signal that a helper belongs in a shared `helpers_test.go`, which the coordinator writes once.

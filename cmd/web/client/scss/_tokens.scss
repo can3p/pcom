@@ -20,7 +20,7 @@ $golos-subsets: (
       font-style: normal;
       font-weight: $weight;
       font-display: swap;
-      src: url("~@fontsource/golos-text/files/golos-text-#{$subset}-#{$weight}-normal.woff2") format("woff2");
+      src: url("@fontsource/golos-text/files/golos-text-#{$subset}-#{$weight}-normal.woff2") format("woff2");
       unicode-range: #{$range};
     }
   }

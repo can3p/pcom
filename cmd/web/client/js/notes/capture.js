@@ -72,7 +72,7 @@ export class Capture {
     try {
       await withStore("readwrite", (s) => s.put(rec))
       await prune(rec.id)
-    } catch (_) {
+    } catch {
       // no IndexedDB: render shows it from memory
     }
 
@@ -105,7 +105,7 @@ export class Capture {
 
     try {
       await reg.sync?.register(SYNC_TAG)
-    } catch (_) {
+    } catch {
       // no background sync: the page's online event and its next visit flush
     }
   }
@@ -230,7 +230,7 @@ export class Capture {
 
     try {
       images = await Promise.all(files.map((f) => scale(f, this.c.maxDimensionValue)))
-    } catch (_) {
+    } catch {
       this.showError("This photo can't be read.")
       return
     }
@@ -335,7 +335,7 @@ export class Capture {
 
       try {
         src = await thumbnail(blob, THUMB_PX)
-      } catch (_) {
+      } catch {
         continue // a photo the browser can't draw has no thumbnail
       }
 
@@ -367,7 +367,7 @@ export class Capture {
           headers: { "Content-Type": "application/json", "X-CSRFToken": this.c.csrfValue },
           body: JSON.stringify({ noteId: rec.noteId }),
         })
-      } catch (_) {
+      } catch {
         this.showError("Not deleted: no network.")
         return
       }
@@ -415,7 +415,7 @@ export class Capture {
 
       this.lengths.set(rec.id, seconds)
       show(seconds)
-    } catch (_) {
+    } catch {
       // no length
     } finally {
       ctx?.close()
@@ -443,7 +443,7 @@ export class Capture {
   async lockScreen() {
     try {
       this.wakeLock = await navigator.wakeLock?.request("screen")
-    } catch (_) {
+    } catch {
       // refused (low battery, hidden page): recording goes on
     }
   }
@@ -549,7 +549,7 @@ async function refreshCsrf(token) {
     await eachRecord((rec, cur) => {
       if (rec.status === "queued" && rec.csrf !== token) cur.update({ ...rec, csrf: token })
     })
-  } catch (_) {
+  } catch {
     // no IndexedDB: save says so
   }
 }
@@ -558,7 +558,7 @@ async function latest() {
   try {
     const recs = await records()
     return recs.sort((a, b) => b.savedAt - a.savedAt)[0]
-  } catch (_) {
+  } catch {
     return undefined
   }
 }
