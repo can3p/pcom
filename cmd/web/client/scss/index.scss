@@ -1,16 +1,16 @@
 // Design system: tokens, element defaults and components, then one partial per
 // area, then code highlighting (it reads the tokens).
-@import "tokens";
-@import "base";
-@import "components";
-@import "posts";
-@import "settings";
-@import "editor";
-@import "proofread";
-@import "auth";
-@import "controls";
-@import "notes";
-@import "syntax";
+@use "tokens";
+@use "base";
+@use "components";
+@use "posts";
+@use "settings";
+@use "editor";
+@use "proofread";
+@use "auth";
+@use "controls";
+@use "notes";
+@use "syntax";
 
 // sticky footer implementation
 html,
