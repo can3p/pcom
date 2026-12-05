@@ -242,7 +242,7 @@ images built from `golang:1.27-alpine`) have arm64 variants, so nothing runs und
   events through the bind mount, so saving a file restarts the app. If it doesn't (older Docker Desktop or gRPC
   FUSE file sharing), poll instead: `PCOM_WATCH_POLL=1000 make dev` checks every second.
 * **`node_modules`.** The containers keep their own Linux `node_modules` in a volume; a macOS copy under
-  `cmd/web/node_modules` (from running yarn on the host) is never used by them, and the other way round.
+  `cmd/web/node_modules` (from running npm on the host) is never used by them, and the other way round.
 * **`make migrate-prod`** reaches `make tunnel` on your Mac through `host.docker.internal`, which Docker Desktop
   provides; no extra flags are needed (on Linux the tunnel must bind an address the container can reach).
 

@@ -94,6 +94,6 @@ gets its row in `TestServe_EveryVariable` (`pkg/config/config_test.go`), which f
 - Never `go test -v ./...`, never `-json`, never `cat` a log. Dig into a failure with `grep -n` on the log path
   the report prints, or re-run the single test with `-v`.
 - Golden files: after `UPDATE_GOLDEN=1`, check `git diff --stat`, not the contents.
-- Pipe unavoidable noisy commands (`docker compose`, `yarn`, `gh run view`) through `tail -n 40` or `grep`.
+- Pipe unavoidable noisy commands (`docker compose`, `npm`, `gh run view`) through `tail -n 40` or `grep`.
   Never pipe a quiet target: the pipe takes `tail`'s exit status, so a failure no longer stops a `&&` chain.
 - Don't paste code or logs into reports to a coordinator.

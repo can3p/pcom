@@ -137,14 +137,14 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: "24"
-          cache: "yarn"
-          cache-dependency-path: cmd/web/yarn.lock
+          cache: "npm"
+          cache-dependency-path: cmd/web/package-lock.json
 
       - name: Install system dependencies
         run: sudo apt-get update && sudo apt-get install -y libvips-dev libheif-plugin-libde265
 
       - name: Install frontend dependencies
-        run: yarn install --frozen-lockfile
+        run: npm ci --no-audit --no-fund
         working-directory: cmd/web
 
       - name: Cache Playwright driver and Chromium
@@ -181,15 +181,19 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: "24"
-          cache: "yarn"
-          cache-dependency-path: cmd/web/yarn.lock
+          cache: "npm"
+          cache-dependency-path: cmd/web/package-lock.json
 
       - name: Install dependencies
-        run: yarn install --frozen-lockfile
+        run: npm ci --no-audit --no-fund
+        working-directory: cmd/web
+
+      - name: Lint (oxlint)
+        run: npm run lint
         working-directory: cmd/web
 
       - name: Build frontend
-        run: yarn build
+        run: npm run production
         working-directory: cmd/web
 
   dev-image:

@@ -6,7 +6,7 @@ coverage.out
 # Agent worktrees (wave-run dispatches tasks into them)
 .claude/worktrees/
 
-# a stray yarn run at the root (the frontend lives in cmd/web)
+# a stray npm run at the root (the frontend lives in cmd/web)
 /node_modules/
 
 # Your own keys and overrides of dev.env (see local.env.example)

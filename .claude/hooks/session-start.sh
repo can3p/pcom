@@ -49,11 +49,10 @@ if ! docker info >/dev/null 2>&1; then
   docker info >/dev/null 2>&1 || { log "dockerd did not start, see /tmp/dockerd.log"; exit 1; }
 fi
 
-# Frontend dependencies for `make test-ui` (yarn --cwd cmd/web build).
-if [ ! -d "$CLAUDE_PROJECT_DIR/cmd/web/node_modules" ]; then
+# Frontend dependencies for `make test-ui` (npm --prefix cmd/web run build).
+if [ ! -d "$CLAUDE_PROJECT_DIR/cmd/web/node_modules/esbuild" ]; then
   log "installing frontend dependencies"
-  yarn --cwd "$CLAUDE_PROJECT_DIR/cmd/web" install --frozen-lockfile >/dev/null 2>&1 \
-    || yarn --cwd "$CLAUDE_PROJECT_DIR/cmd/web" install >/dev/null
+  npm --prefix "$CLAUDE_PROJECT_DIR/cmd/web" ci --no-audit --no-fund >/dev/null
 fi
 
 # Go modules, so the first build doesn't spend minutes downloading.
