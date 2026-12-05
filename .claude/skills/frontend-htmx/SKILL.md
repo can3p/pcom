@@ -12,6 +12,10 @@ description: Conventions for pcom's frontend - Go HTML templates, htmx (hx-boost
 - **Stimulus.js** - JavaScript controllers
 - **Go Templates** - Server-side HTML rendering
 - **SCSS design system** - pcom's own tokens and components (no CSS framework; see "Design system")
+- **Build** - `cmd/web/build.js`: esbuild bundles, Sass compiles the styles, `dist/manifest.json` maps asset
+  names to hashed files (`npm run build`, `production` or `watch` in `cmd/web`). Every
+  `client/js/controllers/<name>_controller.js` is registered as `<name>` (`_` becomes `-`) without an import
+  list to edit. `npm run lint` is oxlint (`.oxlintrc.json`); CI fails on any warning.
 
 ### htmx Configuration
 Located in `cmd/web/client/js/index.js`:
@@ -30,16 +34,16 @@ Located in `cmd/web/client/js/index.js`:
 controller that only one page needs and that is large (the editor's grammar panel and Notes tab, the notes
 page) is a small stub in
 `controllers/` whose `connect()` does `await import("../<area>/<file>.js")`, so the rest is a separate chunk
-fetched only where the controller appears (`index.js` sets `__webpack_public_path__` to `/static/` for those
-chunks). Raising the budget instead needs the owner's reason.
+fetched only where the controller appears. `main.js` is an ES module (`type="module"` in `footer.html`), so
+its chunks load relative to it, from `/static` or `STATIC_CDN` alike. Raising the budget instead needs the owner's reason.
 
-A page that must open fast on a phone loads its own webpack entry instead of `main.js`: the notes capture
+A page that must open fast on a phone loads its own build entry instead of `main.js`: the notes capture
 page (`/controls/notes/new`) ends with `footer--chrome.html` and `capture.js` (Stimulus, its controller and
 the header's menu toggle), has its own row in `TestFirstVisitWeight`, and has neither htmx nor the action
 controller, so its controller makes its own requests. A boosted link to such a page gets `HX-Redirect` so the
 page loads whole.
 
-A service worker is a webpack entry too (`notes_sw` for `client/js/notes/sw.js`), so it shares modules with
+A service worker is a build entry too (`notes_sw` for `client/js/notes/sw.js`), so it shares modules with
 its page (`client/js/notes/store.js`, the IndexedDB queue) instead of copying them. The app serves it from its
 scope, `/controls/notes/sw.js`, reading the built file from `dist` through the asset manifest: a worker's
 script must be same-origin, so it can't come from `/static` or the CDN.
@@ -54,7 +58,7 @@ script must be same-origin, so it can't come from `/static` or the CDN.
   unit test. A control and the form it opens use the same capability.
 - **Every internal URL comes from `{{ link "<name>" args… }}`** (`pkg/links/link.go`), hx-* and Stimulus URL
   values included: "Internal URLs come from the link helper" in `docs/architecture.md`.
-- **Static files get a content hash.** webpack copies `client/static/*` to `static/<name>.<hash>.<ext>`
+- **Static files get a content hash.** `cmd/web/build.js` copies `client/static/*` to `static/<name>.<hash>.<ext>`
   (possibly on `STATIC_CDN`), so a template names them only through `{{ static_asset "static/<name>" }}`;
   a literal `/static/...` path is a 404. A file that needs a fixed URL on the app's origin is served by a
   route instead: the web app manifest is `pkg/web/app/site.webmanifest`, served at `/site.webmanifest`
@@ -117,7 +121,7 @@ nonce shows up without a dedicated test. A test that provokes an error on purpos
 `browser.Allow`.
 
 - `make test-ui RUN='<TestName>'` while iterating; `HEADED=1 SLOWMO=250` to watch it run. The target runs
-  `yarn build` first. Run the whole suite once before committing.
+  `npm run production` first. Run the whole suite once before committing.
 - On a failure, the report prints a trace and a screenshot path. `make ui-trace F=<path>` opens the trace
   (DOM snapshot per step, network, console). Look at the screenshot before reading any HTML.
 - A change to a controller, a template's interactive parts or an htmx attribute comes with a browser test in

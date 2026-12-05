@@ -1,4 +1,5 @@
 {{ template "footer--chrome.html" . }}
-    <script src="{{ static_asset "main.js" }}"></script>
+    {{/* an ES module: its lazy chunks load relative to it (build.js) */}}
+    <script type="module" src="{{ static_asset "main.js" }}"></script>
   </body>
 </html>

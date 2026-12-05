@@ -34,9 +34,9 @@ CMD ["bash"]
 # --- dev: the app with live reload (compose `app`/`assets`, task S4) --------
 FROM tools AS dev
 
-# vips-dev, gcc and musl-dev for the cgo build of govips; nodejs and yarn for
+# vips-dev, gcc and musl-dev for the cgo build of govips; nodejs and npm for
 # the frontend bundle; watchexec to rebuild and restart on change.
-RUN apk add --no-cache vips-dev gcc musl-dev nodejs yarn watchexec
+RUN apk add --no-cache vips-dev gcc musl-dev nodejs npm watchexec
 ENV CGO_ENABLED=1
 
 # Compose mounts a named volume over node_modules (the host copy may hold

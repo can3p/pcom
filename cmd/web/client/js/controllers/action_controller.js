@@ -20,7 +20,7 @@ export default class extends Controller {
 
     let extraFields = null
 
-    if (!!this.promptValue) {
+    if (this.promptValue) {
       if (this.promptFieldValue !=="") {
         const promptResult = prompt(this.promptValue)
 
