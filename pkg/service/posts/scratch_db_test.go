@@ -335,7 +335,7 @@ func TestScratch_DeletedWithOwner(t *testing.T) {
 	require.Equal(t, "text", padOf(t, ctx, db, author.ID, prompt.ID).Body)
 
 	// deleting the post a prompt is linked to deletes the prompt
-	require.NoError(t, store.DeletePost(ctx, linked.ID))
+	require.NoError(t, store.DeletePost(ctx, linked))
 	_, err = store.ScratchOf(ctx, author.ID, prompt.ID)
 	require.ErrorIs(t, err, repo.ErrNotFound)
 	require.Equal(t, "plain text", padOf(t, ctx, db, author.ID, "").Body)

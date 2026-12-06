@@ -17,6 +17,7 @@ import (
 // here; TestModels_MatchTheSchema fails until it has one.
 var models = []any{
 	(*model.LoginAttempt)(nil),
+	(*model.DeletedPost)(nil),
 	(*model.EmailSubscriber)(nil),
 	(*model.EmailSubscription)(nil),
 	(*model.MediaUpload)(nil),

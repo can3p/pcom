@@ -51,6 +51,37 @@ func (e *PostConflict) Unwrap() error {
 	return service.ErrConflict
 }
 
+// PostDeleted is the error of a save, or a load for editing, of the actor's
+// own post that was deleted, on another device or tab, at At. It is a
+// service.ErrNotFound, so it reads as one wherever it isn't asked for; only
+// the author learns a post was deleted: anybody else gets the plain
+// ErrNotFound.
+type PostDeleted struct {
+	At time.Time
+}
+
+func (e *PostDeleted) Error() string {
+	return "this post was deleted on another device or tab"
+}
+
+// Unwrap makes the deletion a service.ErrNotFound.
+func (e *PostDeleted) Unwrap() error {
+	return service.ErrNotFound
+}
+
+// deletedOrNotFound is the error for the post the actor can't find: a
+// *PostDeleted if it was the actor's and was deleted, ErrNotFound otherwise.
+func deletedOrNotFound(ctx context.Context, store *repo.Store, actor *model.User, postID string) error {
+	deleted, err := store.DeletedPost(ctx, postID, actor.ID)
+	if errors.Is(err, repo.ErrNotFound) {
+		return service.ErrNotFound
+	} else if err != nil {
+		return err
+	}
+
+	return &PostDeleted{At: deleted.DeletedAt}
+}
+
 // SaveInput is a post as the author submitted it.
 type SaveInput struct {
 	// PostID is the post to change, empty for a new one.
@@ -80,6 +111,8 @@ type SaveInput struct {
 	// nothing, whatever the action, except ActionTakeOver, ActionSaveCopy
 	// and ActionDelete. 0 writes whatever the revision is: the API replaces
 	// a post as a whole.
+	// A save of the actor's post that was deleted is a *PostDeleted, except
+	// ActionSaveCopy, which makes the new draft all the same.
 	PostRevision int
 	// NoteIDs are the notes inserted into a new post that are not marked as
 	// used yet, kept with its scratch pad. Empty entries and repeats are
@@ -206,8 +239,17 @@ func (s *Service) save(ctx context.Context, tx *repo.Store, actor *model.User, i
 
 		existing, err = tx.OwnPost(ctx, in.PostID, actor.ID)
 		if errors.Is(err, repo.ErrNotFound) {
-			return nil, service.ErrNotFound
-		} else if err != nil {
+			existing = nil
+			err = deletedOrNotFound(ctx, tx, actor, in.PostID)
+
+			// the text of the actor's deleted post can still be kept as a
+			// new draft
+			if _, deleted := errors.AsType[*PostDeleted](err); deleted && action == ActionSaveCopy {
+				err = nil
+			}
+		}
+
+		if err != nil {
 			return nil, err
 		}
 	}
@@ -223,7 +265,7 @@ func (s *Service) save(ctx context.Context, tx *repo.Store, actor *model.User, i
 	}
 
 	// a copy is a new draft; the post was looked up only to check it is
-	// the actor's
+	// the actor's, or was
 	copying := action == ActionSaveCopy
 	if copying {
 		existing = nil
@@ -234,7 +276,7 @@ func (s *Service) save(ctx context.Context, tx *repo.Store, actor *model.User, i
 	}
 
 	if in.Action == ActionDelete {
-		if err := tx.DeletePost(ctx, existing.ID); err != nil {
+		if err := tx.DeletePost(ctx, existing); err != nil {
 			return nil, err
 		}
 
@@ -484,7 +526,8 @@ type EditView struct {
 }
 
 // ForEdit loads the actor's post for the edit page: ErrNotFound if there is
-// no such post, ErrForbidden if it is somebody else's.
+// no such post (a *PostDeleted if it was the actor's and was deleted),
+// ErrForbidden if it is somebody else's.
 func (s *Service) ForEdit(ctx context.Context, actor *model.User, postID string) (*EditView, error) {
 	if err := requireActor(actor); err != nil {
 		return nil, err
@@ -492,7 +535,7 @@ func (s *Service) ForEdit(ctx context.Context, actor *model.User, postID string)
 
 	post, err := s.store.PostForEdit(ctx, postID)
 	if errors.Is(err, repo.ErrNotFound) {
-		return nil, service.ErrNotFound
+		return nil, deletedOrNotFound(ctx, s.store, actor, postID)
 	} else if err != nil {
 		return nil, err
 	}
@@ -561,6 +604,6 @@ func (s *Service) deleteOwn(ctx context.Context, actor *model.User, postID strin
 			return err
 		}
 
-		return tx.DeletePost(ctx, post.ID)
+		return tx.DeletePost(ctx, post)
 	})
 }

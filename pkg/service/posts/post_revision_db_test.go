@@ -2,6 +2,7 @@ package posts_test
 
 import (
 	"context"
+	"errors"
 	"testing"
 	"time"
 
@@ -142,4 +143,57 @@ func TestSave_CopyOfOthersPost(t *testing.T) {
 	_, err := s.Save(ctx, other, postSave(post.ID, "mine", 1, posts.ActionSaveCopy))
 	require.ErrorIs(t, err, service.ErrNotFound)
 	require.Empty(t, testutil.Must(factory.ListPosts(ctx, db, other.ID))(t))
+}
+
+// A save of the author's post that was deleted is a *PostDeleted, which is a
+// not found, whatever the action, except a copy, which makes a new draft; the
+// edit page's load says the same. Anybody else gets the plain not found.
+func TestSave_DeletedPost(t *testing.T) {
+	t.Parallel()
+
+	db := testdb.New(t).DB
+	ctx := context.Background()
+	s := svcWith(db, fakequeue.New())
+	author := testutil.Must(factory.User(ctx, db))(t)
+	other := testutil.Must(factory.User(ctx, db))(t)
+	post := testutil.Must(factory.Post(ctx, db, author.ID, factory.Published()))(t)
+
+	require.NoError(t, s.Delete(ctx, author, post.ID))
+
+	requireDeleted := func(err error, msg string) {
+		t.Helper()
+		require.ErrorIs(t, err, service.ErrNotFound, msg)
+		_, deleted := errors.AsType[*posts.PostDeleted](err)
+		require.True(t, deleted, msg)
+	}
+
+	requireStranger := func(err error, msg string) {
+		t.Helper()
+		require.ErrorIs(t, err, service.ErrNotFound, msg)
+		_, deleted := errors.AsType[*posts.PostDeleted](err)
+		require.False(t, deleted, msg)
+	}
+
+	for _, action := range []posts.Action{posts.ActionAutosave, posts.ActionSavePost, posts.ActionPublish, posts.ActionMakeDraft, posts.ActionTakeOver, posts.ActionDelete} {
+		_, err := s.Save(ctx, author, postSave(post.ID, "mine", 1, action))
+		requireDeleted(err, string(action))
+
+		_, err = s.Save(ctx, other, postSave(post.ID, "mine", 1, action))
+		requireStranger(err, string(action))
+	}
+
+	_, err := s.ForEdit(ctx, author, post.ID)
+	requireDeleted(err, "edit page")
+	_, err = s.ForEdit(ctx, other, post.ID)
+	requireStranger(err, "edit page, stranger")
+
+	_, err = s.Save(ctx, other, postSave(post.ID, "mine", 1, posts.ActionSaveCopy))
+	requireStranger(err, "copy, stranger")
+	require.Empty(t, testutil.Must(factory.ListPosts(ctx, db, other.ID))(t))
+
+	saved := testutil.Must(s.Save(ctx, author, postSave(post.ID, "mine", 1, posts.ActionSaveCopy)))(t)
+	require.True(t, saved.Created)
+	require.NotEqual(t, post.ID, saved.Post.ID)
+	require.Equal(t, "mine", saved.Post.Body)
+	require.Nil(t, saved.Post.PublishedAt)
 }
