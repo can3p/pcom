@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"strings"
+	"time"
 
 	"github.com/can3p/gogo/forms"
 	"github.com/can3p/pcom/pkg/forms/validation"
@@ -46,6 +47,10 @@ type PostForm struct {
 	Posts  *posts.Service
 	Post   *model.Post
 	Prompt *postops.PostPrompt
+	// DeletedPostID is the author's post that was deleted while this form
+	// still edited it; Post is nil then. Every save of it is told so, and
+	// only a copy to a new draft is made.
+	DeletedPostID string
 }
 
 type PostFormAction string
@@ -107,7 +112,9 @@ func NewPostFormNew(ctx context.Context, svc *posts.Service, u *model.User, prom
 
 func EditPostFormNew(ctx context.Context, svc *posts.Service, u *model.User, postID string) (*PostForm, error) {
 	view, err := svc.ForEdit(ctx, u, postID)
-	if errors.Is(err, service.ErrForbidden) {
+	if _, deleted := errors.AsType[*posts.PostDeleted](err); deleted {
+		return deletedPostForm(u, svc, postID), nil
+	} else if errors.Is(err, service.ErrForbidden) {
 		// somebody else's post is none of the actor's business
 		return nil, service.ErrNotFound
 	} else if err != nil {
@@ -145,6 +152,29 @@ func EditPostFormNew(ctx context.Context, svc *posts.Service, u *model.User, pos
 	return form, nil
 }
 
+// deletedPostForm is the form of a save of the author's post that was
+// deleted: the save answers with the notice of the deletion, or makes the
+// copy the notice offers.
+func deletedPostForm(u *model.User, svc *posts.Service, postID string) *PostForm {
+	return &PostForm{
+		FormBase: &forms.FormBase[PostFormInput]{
+			Name:                "new_post",
+			FormTemplate:        "form--post.html",
+			KeepValuesAfterSave: true,
+			Input:               &PostFormInput{},
+			ExtraTemplateData: map[string]any{
+				"User":   u,
+				"PostID": postID,
+				// a form that fails validation renders the notice too
+				"Conflict": &conflictView{OfPost: true, Deleted: true},
+			},
+		},
+		User:          u,
+		Posts:         svc,
+		DeletedPostID: postID,
+	}
+}
+
 // WithProofread tells the form whether the grammar check and style review are
 // on: the editor then shows their buttons and panel, also when a validation
 // error renders the form again.
@@ -170,11 +200,13 @@ func (f *PostForm) saveInput() posts.SaveInput {
 	switch {
 	case f.Post != nil:
 		in.PostID = f.Post.ID
+	case f.DeletedPostID != "":
+		in.PostID = f.DeletedPostID
 	case f.Prompt != nil:
 		in.PromptID = f.Prompt.Prompt.ID
 	}
 
-	if f.Post == nil {
+	if in.PostID == "" {
 		in.ScratchRevision = f.Input.ScratchRev
 	} else {
 		in.PostRevision = f.Input.PostRev
@@ -233,7 +265,9 @@ func (f *PostForm) Save(c context.Context) (forms.FormSaveAction, error) {
 	if conflict, ok := errors.AsType[*posts.ScratchConflict](err); ok {
 		return f.conflicted(c, conflict)
 	} else if conflict, ok := errors.AsType[*posts.PostConflict](err); ok {
-		return f.postConflicted(conflict), nil
+		return f.postConflicted(conflict.At, false), nil
+	} else if deleted, ok := errors.AsType[*posts.PostDeleted](err); ok {
+		return f.postConflicted(deleted.At, true), nil
 	} else if err != nil {
 		return nil, err
 	}
@@ -325,6 +359,9 @@ type conflictView struct {
 	// it as a draft, published it or discarded it. Otherwise it has newer
 	// text, which this tab can load.
 	Emptied bool
+	// Deleted is set, with OfPost, when the other tab deleted the post: the
+	// text here can only be saved as a new draft.
+	Deleted bool
 }
 
 // padSaved answers an autosave of a new post, or a take over: only the
@@ -365,15 +402,16 @@ func (f *PostForm) conflicted(c context.Context, conflict *posts.ScratchConflict
 	return formhelpers.Retarget(forms.FormSaveDefault(true), "#last_draft_save"), nil
 }
 
-// postConflicted answers a save of a post that lost to another tab or device:
+// postConflicted answers a save of a post that lost to another tab or device,
+// which changed the post at the time given or, if deleted, deleted it:
 // nothing is written and the status tells the author, with the choices they
 // have. The form keeps the revision it saw, so it goes on losing until the
 // author picks one.
-func (f *PostForm) postConflicted(conflict *posts.PostConflict) forms.FormSaveAction {
-	view := &conflictView{OfPost: true}
+func (f *PostForm) postConflicted(at time.Time, deleted bool) forms.FormSaveAction {
+	view := &conflictView{OfPost: true, Deleted: deleted}
 
-	if !conflict.At.IsZero() {
-		view.At = date.LocalizeTime(f.User, conflict.At).Format("15:04")
+	if !at.IsZero() {
+		view.At = date.LocalizeTime(f.User, at).Format("15:04")
 	}
 
 	f.AddTemplateData("DraftSaved", true)

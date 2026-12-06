@@ -171,6 +171,46 @@ func TestEditPostFormNew(t *testing.T) {
 	require.ErrorIs(t, err, service.ErrNotFound, "an unknown post")
 }
 
+// Another tab deleted the post: a form made before the delete and one made
+// after it both answer a save with the notice, and save the text as a new
+// draft when the author picks that.
+func TestPostForm_Save_DeletedPost(t *testing.T) {
+	t.Parallel()
+
+	db := testdb.New(t).DB
+	ctx := context.Background()
+	svc := postsService(db, fakequeue.New())
+	author := testutil.Must(factory.User(ctx, db))(t)
+	post := testutil.Must(factory.Post(ctx, db, author.ID))(t)
+
+	before := fillPost(testutil.Must(forms.EditPostFormNew(ctx, svc, author, post.ID))(t), forms.PostFormActionAutosave)
+	require.NoError(t, svc.Delete(ctx, author, post.ID))
+	after := fillPost(testutil.Must(forms.EditPostFormNew(ctx, svc, author, post.ID))(t), forms.PostFormActionSavePost)
+	require.Nil(t, after.Post)
+
+	for name, form := range map[string]*forms.PostForm{"made before": before, "made after": after} {
+		form.Input.PostRev = 1
+		c, _ := newCtx(t)
+		require.NoError(t, form.Validate(c), name)
+		w := savePost(t, ctx, db, form)
+
+		require.Equal(t, "#last_draft_save", w.Header().Get("HX-Retarget"), name)
+		require.Equal(t, post.ID, form.TemplateData()["PostID"], name)
+		require.NotNil(t, form.TemplateData()["Conflict"], name)
+	}
+
+	require.Empty(t, testutil.Must(factory.ListPosts(ctx, db, author.ID))(t))
+
+	copied := fillPost(testutil.Must(forms.EditPostFormNew(ctx, svc, author, post.ID))(t), forms.PostFormActionSaveCopy)
+	copied.Input.PostRev = 1
+	w := savePost(t, ctx, db, copied)
+
+	list := testutil.Must(factory.ListPosts(ctx, db, author.ID))(t)
+	require.Len(t, list, 1)
+	require.Equal(t, "A body", list[0].Body)
+	require.Equal(t, links.Link("edit_post", list[0].ID), w.Header().Get("HX-Redirect"))
+}
+
 func TestPostForm_Validate(t *testing.T) {
 	t.Parallel()
 

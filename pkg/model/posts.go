@@ -143,6 +143,16 @@ func (m *PostPrompt) BeforeAppendModel(_ context.Context, query bun.Query) error
 	return nil
 }
 
+// DeletedPost is a row of deleted_posts: the id and author of a deleted post,
+// so the author's tab still editing it can be told what became of it.
+type DeletedPost struct {
+	bun.BaseModel `bun:"table:deleted_posts"`
+
+	ID        string    `bun:"id,pk"`
+	UserID    string    `bun:"user_id"`
+	DeletedAt time.Time `bun:"deleted_at,default:now()"`
+}
+
 // PostScratch is a row of post_scratches: the text of a new post before it
 // becomes a draft, one per user and prompt (PromptID nil is the plain pad).
 // Subject, URL and Body are kept as typed. Revision is bumped by every
