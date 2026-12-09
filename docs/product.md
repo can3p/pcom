@@ -75,6 +75,10 @@ options weighed go into the history of the wave that built it (`docs/archive/his
   leaves the post alone and opens the draft). Delete is not checked: it is confirmed and removes the post either
   way. The API (`ApiEditPost`) sends no revision and replaces the post whatever its revision, which still makes
   open tabs stale.
+- **A deleted post's open tab keeps its text.** Deleting a post records its id and author in `deleted_posts`. A
+  later save of it from another tab, whatever the button, is answered with a notice that the post was deleted,
+  offering only to save the text as a new draft. Only the author is told: anybody else gets the same not found as
+  for a post that never existed.
 - **The author is told once.** The editor of a new post shows a notice that its text is kept as it is written and
   becomes a draft only on Save as Draft. The author dismisses it, once per account; the dismissal is stored in
   `user_notices`.

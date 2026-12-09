@@ -32,16 +32,18 @@
 {{ define "save_conflict" }}
   <div class="ed-prompt ed-conflict" role="alert" data-save-conflict>
     <p>
-    {{- if .Emptied -}}
+    {{- if .Deleted -}}
+      This post was deleted on another device or tab{{ if .At }} at {{ .At }}{{ end }}.
+    {{- else if .Emptied -}}
       This text was {{ if .PostID }}<a href="{{ link "edit_post" .PostID }}">saved as a draft</a>{{ else }}discarded{{ end }} in another tab.
     {{- else -}}
       This {{ if .OfPost }}post{{ else }}new post{{ end }} was changed on another device or tab{{ if .At }} at {{ .At }}{{ end }}.
     {{- end }} The text here is no longer being saved.</p>
     <p class="ed-conflict-acts">
-      {{ if not .Emptied }}<button type="button" class="btn btn-secondary" data-action="postform#loadNewer" title="Reloads the page: what you typed here since is lost">Load the newer text</button>{{ end }}
-      <button type="submit" class="btn btn-secondary" name="save_action" value="take_over" title="Replaces the text saved on the other device or tab with this one">Keep mine</button>
+      {{ if not (or .Emptied .Deleted) }}<button type="button" class="btn btn-secondary" data-action="postform#loadNewer" title="Reloads the page: what you typed here since is lost">Load the newer text</button>{{ end }}
+      {{ if not .Deleted }}<button type="submit" class="btn btn-secondary" name="save_action" value="take_over" title="Replaces the text saved on the other device or tab with this one">Keep mine</button>{{ end }}
       {{ if .OfPost }}
-      <button type="submit" class="btn btn-secondary" name="save_action" value="save_copy" title="Makes a new draft of this text and leaves the post alone">Save mine as a new draft</button>
+      <button type="submit" class="btn btn-secondary" name="save_action" value="save_copy" title="Makes a new draft of this text{{ if not .Deleted }} and leaves the post alone{{ end }}">Save mine as a new draft</button>
       {{ else }}
       <button type="submit" class="btn btn-secondary" name="save_action" value="save_post" title="Makes a draft of this text and leaves the other text alone">Save mine as a draft</button>
       {{ end }}
