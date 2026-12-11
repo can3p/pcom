@@ -10,7 +10,7 @@
 FROM golang:1.27-alpine AS tools
 
 # psql/pg_dump for `make psql` and dumps; bash for the scripts.
-RUN apk add --no-cache bash postgresql16-client
+RUN apk add --no-cache bash postgresql17-client
 
 ARG SQL_MIGRATE_VERSION=v1.8.1
 RUN GOBIN=/usr/local/bin go install github.com/rubenv/sql-migrate/sql-migrate@${SQL_MIGRATE_VERSION} \
