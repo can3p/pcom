@@ -4,7 +4,7 @@ export async function runAction(name, dataset, extraFields, element) {
   const url = `/controls/action/${name}`
   let payload = toPayload(dataset)
 
-  if (!!extraFields) {
+  if (extraFields) {
     payload = { ...payload, ...extraFields }
   }
 

@@ -171,9 +171,11 @@ func (s *Store) updatePost(post *model.Post) *bun.UpdateQuery {
 }
 
 // DeletePost removes a post with everything that hangs off it: comments,
-// stats, share link and the prompt it answered.
-func (s *Store) DeletePost(ctx context.Context, postID string) error {
+// stats, share link and the prompt it answered. Its id and author stay in
+// deleted_posts (see DeletedPost).
+func (s *Store) DeletePost(ctx context.Context, post *model.Post) error {
 	q := s.query()
+	postID := post.ID
 
 	if _, err := q.NewDelete().Model((*model.PostComment)(nil)).Where("post_id = ?", postID).Exec(ctx); err != nil {
 		return err
@@ -191,9 +193,26 @@ func (s *Store) DeletePost(ctx context.Context, postID string) error {
 		return err
 	}
 
-	_, err := q.NewDelete().Model((*model.Post)(nil)).Where("id = ?", postID).Exec(ctx)
+	if _, err := q.NewDelete().Model((*model.Post)(nil)).Where("id = ?", postID).Exec(ctx); err != nil {
+		return err
+	}
+
+	_, err := q.NewInsert().Model(&model.DeletedPost{ID: postID, UserID: post.UserID}).Exec(ctx)
 
 	return err
+}
+
+// DeletedPost returns the record of the author's post that was deleted, or
+// ErrNotFound if the author has no such deleted post.
+func (s *Store) DeletedPost(ctx context.Context, postID, authorID string) (*model.DeletedPost, error) {
+	deleted := new(model.DeletedPost)
+	err := s.query().NewSelect().Model(deleted).
+		Where("id = ?", postID).
+		Where("user_id = ?", authorID).
+		Limit(1).
+		Scan(ctx)
+
+	return deleted, notFound(err)
 }
 
 // StoreURL normalizes the given URL and stores it in the normalized_urls

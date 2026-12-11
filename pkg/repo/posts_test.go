@@ -311,8 +311,14 @@ func TestPostWrites(t *testing.T) {
 	testutil.Must(factory.PostStat(ctx, db, post.ID))(t)
 	testutil.Must(factory.PostShare(ctx, db, post.ID))(t)
 
-	require.NoError(t, store.DeletePost(ctx, post.ID))
+	require.NoError(t, store.DeletePost(ctx, post))
 	_, err := store.PostByID(ctx, post.ID)
+	require.ErrorIs(t, err, repo.ErrNotFound)
+
+	// the post's author can still learn it was deleted, nobody else can
+	deleted := testutil.Must(store.DeletedPost(ctx, post.ID, post.UserID))(t)
+	require.Equal(t, post.ID, deleted.ID)
+	_, err = store.DeletedPost(ctx, post.ID, reader.ID)
 	require.ErrorIs(t, err, repo.ErrNotFound)
 }
 

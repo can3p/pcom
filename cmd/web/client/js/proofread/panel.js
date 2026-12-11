@@ -90,7 +90,7 @@ const api = async (method, url, body) => {
 
   try {
     headers = JSON.parse(document.body.getAttribute("hx-headers") || "{}")
-  } catch (e) {
+  } catch {
     // no CSRF header: the server answers with its own message
   }
 
@@ -100,7 +100,7 @@ const api = async (method, url, body) => {
 
   try {
     resp = await fetch(url, { method, headers, body: body && JSON.stringify(body) })
-  } catch (e) {
+  } catch {
     throw new Error("Network error - please check your connection")
   }
 
@@ -252,7 +252,7 @@ export class Panel {
   readDismissed(id = this.postID) {
     try {
       return JSON.parse(localStorage.getItem(this.storageKey(id)) || "[]")
-    } catch (e) {
+    } catch {
       return this.s.dismissedMemory
     }
   }
@@ -263,7 +263,7 @@ export class Panel {
     try {
       if (list.length) localStorage.setItem(this.storageKey(id), JSON.stringify(list))
       else localStorage.removeItem(this.storageKey(id))
-    } catch (e) {
+    } catch {
       // without storage the dismissals last until the page is left
     }
   }
@@ -345,7 +345,7 @@ export class Panel {
   fail(part, e, kind) {
     Object.assign(part, { status: "error", error: e.message })
 
-    if (/^You have used all/.test(e.message) && this.s.remaining) this.s.remaining[kind] = 0
+    if (e.message.startsWith("You have used all") && this.s.remaining) this.s.remaining[kind] = 0
   }
 
   async loadStyle() {

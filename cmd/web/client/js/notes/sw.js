@@ -21,7 +21,7 @@
 // capture page, the capture and delete actions and the share target (page,
 // upload, delete, share; web.NoteCapture builds them).
 //
-// It is a webpack entry of its own (notes_sw.js in the asset manifest), which
+// It is a build entry of its own (notes_sw.js in the asset manifest), which
 // the app serves at /controls/notes/sw.js; the record format and the store
 // are store.js, shared with the capture page.
 
@@ -29,7 +29,7 @@ import { EXCERPT_LENGTH, SYNC_TAG, records, withStore } from "./store.js"
 
 const CACHE = "pcom-notes-capture-1"
 // the assets the capture page loads live under this path of their origin;
-// webpack's public path, not a route
+// the app serves dist there (staticRoute in pkg/web/app), and a page is not under it
 const STATIC = "/static/"
 const caps = new URL(self.location.href).searchParams
 const PAGE = caps.get("page")
@@ -127,7 +127,7 @@ async function share(req) {
 
   try {
     return await fetch(req)
-  } catch (_) {
+  } catch {
     return queueShare(offline)
   }
 }
@@ -175,14 +175,14 @@ async function queueShare(req) {
       rec.images = images
       rec.audio = audio[0] || null
     }
-  } catch (_) {
+  } catch {
     rec.status = "failed"
     rec.error = "The share can't be read."
   }
 
   try {
     await withStore("readwrite", (s) => s.put(rec))
-  } catch (_) {
+  } catch {
     // no IndexedDB: the page says it can't keep notes
   }
 
@@ -231,7 +231,7 @@ async function keep(urls) {
       roots.push(...assetRoots(await resp.clone().text()))
       await cache.put(PAGE, resp)
     }
-  } catch (_) {
+  } catch {
     // offline or refused: kept on the next visit
   }
 
@@ -240,7 +240,7 @@ async function keep(urls) {
 
     try {
       abs = new URL(url, self.location.origin)
-    } catch (_) {
+    } catch {
       continue
     }
 
@@ -249,7 +249,7 @@ async function keep(urls) {
     try {
       const resp = await fetch(abs.href, { credentials: "same-origin" })
       if (resp.ok && !resp.redirected) await cache.put(abs.href, resp)
-    } catch (_) {
+    } catch {
       // offline or refused: kept on the next visit
     }
   }
@@ -263,7 +263,7 @@ function assetRoots(html) {
   for (const m of html.matchAll(/\b(?:src|href)="([^"]*?\/static\/)/g)) {
     try {
       roots.push(new URL(m[1], self.location.origin).href)
-    } catch (_) {
+    } catch {
       // not a URL
     }
   }
@@ -382,7 +382,7 @@ async function upload(rec) {
       credentials: "same-origin",
       redirect: "manual",
     })
-  } catch (_) {
+  } catch {
     return false
   }
 
@@ -409,7 +409,7 @@ async function upload(rec) {
 
     try {
       explanation = (await resp.json()).explanation || explanation
-    } catch (_) {
+    } catch {
       // not the action's JSON
     }
 
@@ -434,7 +434,7 @@ async function discard(rec, noteId) {
       credentials: "same-origin",
       redirect: "manual",
     })
-  } catch (_) {
+  } catch {
     // the note stays; the author deletes it from the list
   }
 }
