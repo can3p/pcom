@@ -7,7 +7,7 @@
 #
 #   host port  what answers                          in-network equivalent
 #   ---------  ------------------------------------  ---------------------
-#   5442       Postgres 16, db/user/password `pcom`  postgres:5432         [PCOM_PG_PORT]
+#   5442       Postgres 17, db/user/password `pcom`  postgres:5432         [PCOM_PG_PORT]
 #              (not 5432, so a native Postgres can't silently take the app's connections)
 #   8811       tommy UI (/ui/) and API (/api/v1/)    tommy:8811            [PCOM_TOMMY_PORT]
 #              captured mail: http://localhost:8811/ui/ or GET /api/v1/events?plugin=mail
@@ -29,7 +29,7 @@
 services:
   postgres:
     # The same image as the test harness.
-    image: postgres:16-alpine
+    image: postgres:17-alpine
     environment:
       POSTGRES_USER: pcom
       POSTGRES_PASSWORD: pcom
