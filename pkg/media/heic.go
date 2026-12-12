@@ -25,6 +25,10 @@ var ErrHEICInvalid = errors.New("not a readable HEIC photo")
 // It returns ErrHEICUnsupported when libvips has no HEIF loader and
 // ErrHEICInvalid when the bytes don't decode.
 func HEICToJPEG(heic []byte) ([]byte, error) {
+	if err := StartVips(); err != nil {
+		return nil, err
+	}
+
 	if !vips.IsTypeSupported(vips.ImageTypeHEIF) {
 		return nil, ErrHEICUnsupported
 	}

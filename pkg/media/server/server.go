@@ -7,6 +7,7 @@ import (
 	"net/http"
 
 	"github.com/can3p/pcom/pkg/logging"
+	"github.com/can3p/pcom/pkg/media"
 	"github.com/davidbyttow/govips/v2/vips"
 	"go.uber.org/zap"
 )
@@ -59,7 +60,7 @@ func WithPermaCache(enabled bool) Option {
 }
 
 func New(storage MediaStorage, o ...Option) (*Server, func(), error) {
-	err := vips.Startup(nil)
+	err := media.StartVips()
 
 	if err != nil {
 		return nil, nil, err
