@@ -28,6 +28,10 @@ const cropSlack = 0.01
 // CropSquare cuts the square out of the image, scales it to size×size pixels
 // and returns it as JPEG without metadata. Transparency is put on white.
 func CropSquare(src []byte, c Crop, size int) ([]byte, error) {
+	if err := StartVips(); err != nil {
+		return nil, err
+	}
+
 	img, err := vips.NewImageFromBuffer(src)
 	if err != nil {
 		return nil, fmt.Errorf("load: %w", err)
