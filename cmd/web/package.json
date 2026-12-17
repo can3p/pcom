@@ -20,7 +20,7 @@
   },
   "devDependencies": {
     "esbuild": "^0.28.2",
-    "oxlint": "^1.97.0",
-    "sass": "^1.108.2"
+    "oxlint": "^1.98.0",
+    "sass": "^1.109.0"
   }
 }
