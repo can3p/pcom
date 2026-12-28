@@ -11,7 +11,7 @@
   },
   "dependencies": {
     "@can3p/headless-mde": "^0.1.0",
-    "@fontsource/golos-text": "~5.3",
+    "@fontsource/golos-text": "~6.0",
     "@hotwired/stimulus": "^3.2.2",
     "@justinribeiro/lite-youtube": "^1.9.0",
     "htmx-ext-head-support": "^2.0.5",
@@ -20,7 +20,7 @@
   },
   "devDependencies": {
     "esbuild": "^0.28.2",
-    "oxlint": "^1.97.0",
-    "sass": "^1.108.2"
+    "oxlint": "^1.99.0",
+    "sass": "^2.3.0"
   }
 }
